@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>买家背调作战地图 · Dalmia Bharat Limited</title>
+<style>
+  :root{
+    --ink:#1f2937; --sub:#6b7280; --line:#e5e7eb; --bg:#f7f8fa; --card:#ffffff;
+    --brand:#1f4e79; --brand-soft:#eaf1f8;
+    --risk-low-bg:#eaf7ef; --risk-low-border:#4c9a6a; --risk-low-text:#276b45;
+    --risk-mid-bg:#fdf5e6; --risk-mid-border:#c98a2b; --risk-mid-text:#8a5c14;
+    --risk-high-bg:#fdecec; --risk-high-border:#c0524a; --risk-high-text:#8f342c;
+    --risk-extreme-bg:#f3e8f7; --risk-extreme-border:#8e4fa8; --risk-extreme-text:#5f2d73;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;padding:0;background:var(--bg,#f7f8fa);color:var(--ink,#1f2937);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    line-height:1.65;}
+  body::before{content:"";position:fixed;inset:-80%;z-index:-1;opacity:0.15;
+    background-image:url('https://agicoengineering.com/wp-content/uploads/2026/07/agicogroup_background.png');
+    background-repeat:repeat;background-size:auto;transform:rotate(45deg);}
+  .wrap{max-width:1000px;margin:0 auto;padding:32px 24px 80px;}
+
+  header.report-header{background:var(--brand,#1f4e79);color:#fff;border-radius:12px;padding:28px 32px;margin-bottom:16px;}
+  header.report-header h1{margin:0 0 6px;font-size:22px;font-weight:600;}
+  header.report-header .subtitle{font-size:13px;opacity:.85;margin-bottom:14px;}
+  header.report-header .meta{font-size:13px;opacity:.94;display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 20px;}
+  header.report-header .meta span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+  /* 合规红线专用高亮：三种状态 */
+  tr.compliance-row-pass td{background:linear-gradient(90deg, var(--risk-low-bg) 0%, transparent 100%);}
+  tr.compliance-row-pass td:first-child{border-left:4px solid var(--risk-low-border);font-weight:600;color:var(--risk-low-text);}
+  tr.compliance-row-warn td{background:linear-gradient(90deg, var(--risk-mid-bg) 0%, transparent 100%);}
+  tr.compliance-row-warn td:first-child{border-left:4px solid var(--risk-mid-border);font-weight:600;color:var(--risk-mid-text);}
+  tr.compliance-row-fail td{background:linear-gradient(90deg, var(--risk-high-bg) 0%, transparent 100%);}
+  tr.compliance-row-fail td:first-child{border-left:4px solid var(--risk-high-border);font-weight:600;color:var(--risk-high-text);}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:24px 28px;margin-bottom:20px;}
+  .card h2{font-size:16px;margin:0 0 6px;color:var(--brand);display:flex;align-items:center;gap:10px;}
+  .card h2 .num{display:inline-flex;align-items:center;justify-content:center;
+    min-width:34px;height:28px;padding:0 10px;border-radius:14px;background:var(--brand,#1f4e79);
+    color:#fff;font-size:13px;font-weight:600;}
+  .card h2 .biz-q{font-size:12.5px;color:var(--sub);font-weight:400;margin-left:6px;}
+  .card h3{font-size:13.5px;margin:16px 0 8px;color:var(--ink);}
+  .card p{font-size:13.5px;margin:6px 0;}
+  .source{font-size:12px;color:var(--sub);margin-top:8px;}
+
+  table{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0;}
+  table th,table td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top;color:#1f2937;}
+  table th{background:var(--bg);font-weight:500;color:var(--sub);}
+
+  .badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:500;
+    border:1px solid transparent;}
+  .badge-low{background:var(--risk-low-bg);border-color:var(--risk-low-border);color:var(--risk-low-text);}
+  .badge-mid{background:var(--risk-mid-bg);border-color:var(--risk-mid-border);color:var(--risk-mid-text);}
+  .badge-high{background:var(--risk-high-bg);border-color:var(--risk-high-border);color:var(--risk-high-text);}
+  .badge-extreme{background:var(--risk-extreme-bg);border-color:var(--risk-extreme-border);color:var(--risk-extreme-text);}
+  .badge-neutral{background:var(--bg);border-color:var(--line);color:var(--sub);}
+
+  .warn-note{background:var(--risk-mid-bg);border:1px solid var(--risk-mid-border);border-radius:8px;
+    padding:10px 14px;font-size:13px;color:var(--risk-mid-text);margin:10px 0;}
+  .info-note{background:var(--brand-soft);border:1px solid var(--line);border-radius:8px;
+    padding:10px 14px;font-size:13px;color:var(--brand);margin:10px 0;}
+
+  .data-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:14px 0;}
+  .data-card{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--bg);}
+  .data-card .label{font-size:11.5px;color:var(--sub);margin-bottom:4px;}
+  .data-card .value{font-size:18px;font-weight:600;color:var(--brand);margin-bottom:6px;}
+  .data-card .src{font-size:11px;color:var(--sub);word-break:break-all;}
+
+  .decision-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin:14px 0;}
+  .decision-card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--bg);}
+  .decision-card .role{font-size:11px;color:var(--sub);text-transform:uppercase;letter-spacing:.5px;}
+  .decision-card .name{font-size:16px;font-weight:600;color:var(--ink);margin:4px 0;}
+  .decision-card .title{font-size:12.5px;color:var(--sub);margin-bottom:8px;}
+  .decision-card .background{font-size:12.5px;color:var(--ink);}
+
+  .icebreaker-list{margin:8px 0;padding-left:0;list-style:none;}
+  .icebreaker-list li{border-left:3px solid var(--brand);background:var(--brand-soft);
+    padding:10px 14px;border-radius:0 8px 8px 0;margin:8px 0;font-size:13px;color:#1f2937;}
+  .icebreaker-list li strong{color:var(--brand);}
+
+  .value-score-card{display:flex;gap:28px;align-items:center;flex-wrap:wrap;}
+  .value-score-gauge{flex-shrink:0;width:150px;height:150px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;position:relative;}
+  .value-score-gauge .score-num{font-size:34px;font-weight:600;line-height:1;}
+  .value-score-gauge .score-total{font-size:12px;color:var(--sub);margin-top:4px;}
+  .value-score-gauge .score-inner{width:118px;height:118px;border-radius:50%;background:var(--card);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;}
+  .value-score-body{flex:1;min-width:260px;}
+  .value-score-tier{display:inline-block;padding:4px 14px;border-radius:999px;font-size:13px;
+    font-weight:500;margin-bottom:8px;}
+  .value-score-summary{font-size:14px;color:var(--ink);margin:6px 0 12px;font-weight:500;}
+  .weight-table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:10px;}
+  .weight-table th,.weight-table td{border:1px solid var(--line);padding:6px 9px;text-align:left;}
+  .weight-table th{background:var(--bg);color:var(--sub);font-weight:500;}
+  .weight-table td.dim-score{text-align:center;font-weight:600;}
+  .methodology-note{font-size:11.5px;color:var(--sub);background:var(--bg);border-radius:8px;
+    padding:8px 12px;margin-top:12px;line-height:1.55;}
+
+  .final-verdict{background:var(--brand,#1f4e79);color:#fff;border-radius:10px;padding:16px 20px;
+    margin-top:16px;font-size:14px;font-weight:500;}
+  .final-verdict .label{font-size:11.5px;opacity:.75;margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px;}
+
+  .section-divider{text-align:center;margin:24px 0 12px;color:var(--sub);font-size:12.5px;
+    display:flex;align-items:center;gap:12px;}
+  .section-divider::before,.section-divider::after{content:"";flex:1;height:1px;background:var(--line);}
+
+  .disclaimer{background:var(--brand-soft);border:1px solid var(--line);border-radius:8px;
+    padding:12px 16px;font-size:12px;color:var(--sub);margin-bottom:20px;}
+  .disclaimer strong{color:var(--brand);}
+
+  .sources-list{font-size:12px;color:var(--sub);padding-left:20px;}
+  .sources-list li{margin:4px 0;word-break:break-all;}
+
+  footer.report-footer{text-align:center;font-size:12px;color:var(--sub);margin-top:32px;
+    padding-top:20px;border-top:1px solid var(--line);}
+
+  @media print{
+    body{background:#fff;}
+    .card{break-inside:avoid;box-shadow:none;}
+    header.report-header{background:var(--brand)!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    .final-verdict{background:var(--brand)!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ========== 报告头部 ========== -->
+  <header class="report-header">
+    <h1>Dalmia Bharat Limited · 买家背调作战地图</h1>
+    <div class="subtitle">9章深度背调 · 从"了解买家"到"促成合作"的完整决策链</div>
+    <div class="meta">
+      <span>📅 调查日期：2026-08-07</span>
+      <span>👤 联系人：用户未提供（参考关键决策人：Puneet Yadu Dalmia - MD &amp; CEO）（职位未确认）</span>
+      <span>📧 联系邮箱：用户未提供 / 官网公开：customercare@dalmiacement.com</span>
+      <span>🌍 国家/地区：印度 (India)</span>
+      <span>🔗 官方网站：www.dalmiacement.com</span>
+      <span>💼 商机来源：用户提供-直接录入</span>
+    </div>
+  </header>
+
+  <!-- ========== 数据完整度声明 ========== -->
+  <div class="disclaimer">
+    <strong>数据完整度声明：</strong>本报告基于公开合法渠道信息（官网、NSE/BSE 年报、Coface、OEC、SimilarWeb、LinkedIn、Wayback 等）生成。进口总金额、Meta 广告投放明细、Google Trends 热度、中国在印度水泥设备进口中的精确占比等数据因付费工具限制标注「数据暂缺」，其余关键信息均有可复现来源。制裁筛查（CSL/OFAC/UN/OpenSanctions）未命中。
+  </div>
+
+  <!-- ========== 综合评分总览（置顶显示） ========== -->
+  <div class="card" style="border:2px solid #1f4e79;">
+    <h2><span class="num" style="background:#1f4e79;">★</span>综合评分总览 <span class="biz-q">跟不跟？怎么跟？</span></h2>
+    <div class="value-score-card">
+      <div class="value-score-gauge" style="background:conic-gradient(#1f4e79 0% 77%, var(--line) 77% 100%);">
+        <div class="score-inner">
+          <div class="score-num" style="color:#1f4e79;">7.7</div>
+          <div class="score-total">/ 10分</div>
+        </div>
+      </div>
+      <div class="value-score-body">
+        <span class="value-score-tier badge badge-mid">P2 · 常规跟进</span>
+        <p class="value-score-summary">印度第4大水泥上市集团，FY26 收入 Rs 14,804 Cr（约 USD 17.6 亿），实力雄厚、付款风险低，决策权集中于 MD &amp; CEO；唯我方产品与水泥采购品类匹配度有限（生物质/替代燃料为切入缝隙）。</p>
+        <table class="weight-table">
+          <thead><tr><th>评分维度</th><th>权重</th><th>档位</th><th>触发条件命中</th><th>得分</th><th>依据章节</th></tr></thead>
+          <tbody>
+            <tr><td>真实性 / 商业实力</td><td>2.5</td><td>A</td><td>上市公司(NSE)+官网完整+4社媒平台+D&B收录+工商注册可查</td><td class="dim-score">2.50</td><td>一 + 二</td></tr>
+            <tr><td>采购意向与紧迫度</td><td>2.0</td><td>C</td><td>无询盘/沟通记录，R2 规则取默认值</td><td class="dim-score">1.20</td><td>二</td></tr>
+            <tr><td>综合风险等级</td><td>1.5</td><td>C</td><td>国家 Coface B；行业高增；存在 SFIO/IL&amp;FS 历史诉讼（未定罪）</td><td class="dim-score">0.90</td><td>一 + 四 + 五</td></tr>
+            <tr><td>付款风险等级</td><td>1.5</td><td>B</td><td>上市公司+企业域名邮箱+公开财报+国家风险 B</td><td class="dim-score">1.20</td><td>四</td></tr>
+            <tr><td>决策权集中度</td><td>1.5</td><td>A</td><td>MD &amp; CEO 层级 1，五步法证据齐全</td><td class="dim-score">1.50</td><td>三</td></tr>
+            <tr><td>机会点匹配度</td><td>1.0</td><td>D</td><td>生物质/替代燃料关联但不重合，无准入壁垒</td><td class="dim-score">0.40</td><td>六 + 八</td></tr>
+            <tr><td><strong>合计</strong></td><td>10.0</td><td>—</td><td>—</td><td class="dim-score"><strong>7.70 / 10</strong></td><td>—</td></tr>
+          </tbody>
+        </table>
+        <div class="methodology-note">
+          <strong>评分方法论：</strong>六维度加权打分，严格对照 SKILL 内嵌评分锚点表执行。
+          <strong>分层：</strong>8.0-10=P1优先跟进；6.0-7.9=P2常规跟进；4.0-5.9=P3谨慎跟进；&lt;4.0=P4注意风险。
+          任一维度命中"红线"，强制标注"需人工复核"。
+        </div>
+      </div>
+    </div>
+    <div class="final-verdict">
+      <div class="label">综合决策建议</div>
+      跟。优质大型集团客户（P2 常规跟进）：以「生物质/替代燃料设备 + 水泥厂备件」为切入缝隙，呼应其 GHG 排放强度目标与 TSR 25% 替代燃料目标；首单走 T/T 30% + 70% 见提单副本并投保 Sinosure，后续可凭上市公司信用协商更优账期。
+    </div>
+  </div>
+
+  <div class="section-divider">以下为 9 章详细调查依据</div>
+
+  <!-- ========== 第一章 · 买家身份档案 ========== -->
+  <div class="card">
+    <h2><span class="num">一</span>买家身份档案 <span class="biz-q">这个买家是谁？可不可信？</span></h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:22%;">核查项目</th>
+          <th style="width:30%;">核查渠道 / 证据来源</th>
+          <th style="width:48%;">调查结果 / 现状描述</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="compliance-row-pass">
+          <td>1. 合规与制裁筛查（一票否决项）</td>
+          <td>CSL (trade.gov) / OFAC SDN / UN Consolidated / OpenSanctions.org</td>
+          <td><strong>未命中</strong>：美国 CSL、OFAC SDN、UN 制裁名单均无 Dalmia Bharat / Dalmia Cement (Bharat) Ltd 记录；OpenSanctions 仅有 GEM 全球能源所有权追踪库条目（非制裁名单）；关键人物 Puneet Dalmia 无匹配记录。数据日期 2026-08-07。</td>
+        </tr>
+        <tr>
+          <td>2. 公司法律全称</td>
+          <td>官网 About Us (dalmiacement.com/about-us) + ZaubaCorp (L14200TN2013PLC112346)</td>
+          <td>控股公司：<strong>Dalmia Bharat Limited (DBL)</strong>（NSE: DALBHARAT / BSE: 542216）；水泥运营主体：<strong>Dalmia Cement (Bharat) Limited (DCBL)</strong>；另有集团内 Dalmia Bharat Sugar &amp; Industries Ltd、Dalmia Bharat Refractories Ltd 等。2024 年 3 月糖/耐火材料业务公告分拆（demerger）。</td>
+        </tr>
+        <tr>
+          <td>3. 成立年份与经营年限</td>
+          <td>官网 About Us + LinkedIn 公司页</td>
+          <td>1939 年由 Late Shri Jaidayal Dalmia 创立，至今 87 年经营史；DBL 现法人实体 2013 年注册（Tamil Nadu）。官网自述"Building Landmarks since 1939"，公司称"80+ 年传承"。</td>
+        </tr>
+        <tr>
+          <td>4. 注册地址与办公地址</td>
+          <td>ZaubaCorp + D&amp;B (dnb.com) + 官网 Contact</td>
+          <td>注册地：Dalmiapuram, Lalgudi, Tamil Nadu；集团总部/办公地：11th &amp; 12th Floor, Hansalaya Building, 15 Barakhamba Road, New Delhi 110001（D&amp;B 与官网一致）。</td>
+        </tr>
+        <tr>
+          <td>5. 官方网站与 WHOIS</td>
+          <td>RDAP Verisign (rdap.verisign.com/com/v1/domain/dalmiacement.com) + Wayback</td>
+          <td>www.dalmiacement.com：注册于 <strong>1997-12-05</strong>（约 29 年），到期 2030-12-04，注册商 Wild West Domains LLC，DNS 托管 Azure（NS1-05.azure-dns.com）；Wayback 存档最早可回溯多年，2025-2026 每月 ≥1 次快照。</td>
+        </tr>
+        <tr>
+          <td>6. 公司邮箱与联系电话</td>
+          <td>官网 Contact (dalmiacement.com/contact-us) + dalmiabharat.com/contact-us</td>
+          <td>企业域名邮箱：customercare@dalmiacement.com、corp.sec@dalmiabharat.com、investorrelations@dalmiacement.com；电话 +91 11 23465100，客户热线 1800 2020，注册办 04329-235123/24/25。</td>
+        </tr>
+        <tr>
+          <td>7. LinkedIn 公司页</td>
+          <td>linkedin.com/company/dalmiacement</td>
+          <td>Dalmia Bharat Limited：<strong>270,313 粉丝</strong>，公司规模 5,001-10,000 员工（LinkedIn 显示 4,075 名在职成员），Public Company，1939 年创立，新德里；每周高频更新。</td>
+        </tr>
+        <tr>
+          <td>8. Facebook / Instagram 主页</td>
+          <td>facebook.com/MyDalmiaCement + instagram.com/mydalmiacement</td>
+          <td>均存在且活跃：IG @mydalmiacement 22K 粉丝、1,679 帖；FB @MyDalmiaCement 运营中（官网嵌入官方社媒链接）。</td>
+        </tr>
+        <tr>
+          <td>9. 行业协会/商会会员</td>
+          <td>FICCI (ficci.in/office-bearers-details/75416) + UN Global Compact (unglobalcompact.org/participants/68641) + CMA India</td>
+          <td>Puneet Dalmia 任 FICCI（印度工商联合会）副主席；DCBL 为 UN Global Compact 参与企业；为印度水泥制造商协会（CMA）成员企业，参与行业绿色倡议。</td>
+        </tr>
+        <tr>
+          <td>10. 公开负面舆情</td>
+          <td>Moneylife + IL&amp;FS Media + indiankanoon.org + Business Standard</td>
+          <td>① Moneylife 报道：Dalmia Bharat 对 ISSL 的"虚假欺诈投诉"经 7 年调查反转，SFIO 调查称其妨碍 ISSL 追回约 Rs 416 Cr 保证金（未定罪）；② IL&amp;FS 相关 Rs 350 Cr 欺诈指控反噬报道；③ 2025-09 马德拉斯高院撤销对 Dalmia Bharat Sugar 的 Rs 120 Cr 索赔；④ 2025-06 GST 罚款减免 Rs 29 Lakh；⑤ 2018 年 Ritesh Bawri 诉 Dalmia Bharath（股价操纵指控，未定罪）。均为诉讼争议，无失信/破产记录。</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="warn-note"><strong>综合判断：</strong>身份可信度高——上市公司（NSE/BSE 双重上市）+ 87 年历史 + D&amp;B 收录 + 官网/社媒/工商注册多源交叉验证一致，非空壳或冒名实体。唯一需注意：存在与 ISSL/IL&amp;FS 相关的历史诉讼争议（SFIO 介入、未定罪），属声誉风险信号而非财务失信信号，合作时通过合规渠道与书面合同约束即可。</div>
+  </div>
+
+  <!-- ========== 第二章 · 买家实力画像 ========== -->
+  <div class="card">
+    <h2><span class="num">二</span>买家实力画像 <span class="biz-q">能买多少？年采购量估算？</span></h2>
+    <div class="data-cards">
+      <div class="data-card">
+        <div class="label">员工数</div>
+        <div class="value">5001-10000 人</div>
+        <div class="src">LinkedIn 公司页（公司规模 5,001-10,000；LinkedIn 实名成员 4,075 人）：linkedin.com/company/dalmiacement</div>
+      </div>
+      <div class="data-card">
+        <div class="label">估算年营收</div>
+        <div class="value">&gt; 1 亿（FY26 ≈ USD 17.6 亿）</div>
+        <div class="src">上市公司财报：FY26 收入 Rs 14,804 Cr（官网新闻稿 + Business Standard）；SimilarWeb 公司数据 Annual Revenue &gt; $1B</div>
+      </div>
+      <div class="data-card">
+        <div class="label">估算年采购额</div>
+        <div class="value">数据暂缺</div>
+        <div class="src">Volza 显示 DCBL 有 5,929 条进口提单记录但金额需付费查看（volza.com/company-profile/dalmia-cement-bharat-ltd-117272）；ImportGenius/Panjiva 需付费，未取得总额数据</div>
+      </div>
+      <div class="data-card">
+        <div class="label">主要采购来源国</div>
+        <div class="value">数据暂缺</div>
+        <div class="src">公开证据：设备主供为丹麦 FLSmidth（合作新闻，dalmiacement.com/media）；集团耐火材料公司 DBRL 通过中国 OGL 供料（LinkedIn DBRL）；中国份额占比无公开数据</div>
+      </div>
+    </div>
+    <h3>采购能力估算表</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>品类</th>
+          <th>估算年采购量</th>
+          <th>数据来源</th>
+          <th>置信度</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>水泥（产能投入）</td>
+          <td>产能 54.7 MnT/年，FY26 销量约 43-44 MnT</td>
+          <td>官网 About（54.7 MnT 产能、19 厂、12 邦）；FY26 新闻稿</td>
+          <td>高</td>
+        </tr>
+        <tr>
+          <td>水泥设备/EPC（磨机、窑、预热器）</td>
+          <td>数据暂缺（扩建项目制采购，Kadapa Line-2 等；主供应商 FLSmidth）</td>
+          <td>官网新闻 + LinkedIn 官宣（Kadapa Line-2 动工 2026-07）</td>
+          <td>低</td>
+        </tr>
+        <tr>
+          <td>耐火材料</td>
+          <td>集团自产（DBRL）+ 中国 OGL 关联供应，外购补充</td>
+          <td>LinkedIn DBRL（26,822 粉，DMC India + OGL China）</td>
+          <td>中</td>
+        </tr>
+        <tr>
+          <td>替代燃料/生物质</td>
+          <td>数据暂缺（行业 TSR 现仅 4%，目标 25%；Dalmia 为替代燃料先锋）</td>
+          <td>CMA India 行业报告（TSR 数据）；Dalmia ESG 承诺</td>
+          <td>中</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="info-note"><strong>实力评估结论：</strong>印度第 4 大水泥公司（UltraTech/Adani/Shree 之后），54.7 MnT 产能、19 厂 12 邦、约 49,300 家渠道伙伴、覆盖 23+ 邦；FY26 收入 Rs 14,804 Cr（约 USD 17.6 亿）、EBITDA Rs 3,083 Cr、PAT Rs 1,157 Cr（+65% YoY），市值约 Rs 34,447 Cr。10 年产能 CAGR ~14%、营收 CAGR ~17%，属高增长大型集团，集团化集中采购、付款能力极强，是典型的高净值大客户。</div>
+  </div>
+
+  <!-- ========== 第三章 · 关键决策人地图 ========== -->
+  <div class="card">
+    <h2><span class="num">三</span>关键决策人地图 <span class="biz-q">谁说了算？如何打动他？</span></h2>
+    <h3>关键决策人卡片</h3>
+    <div class="decision-cards">
+      <div class="decision-card">
+        <div class="role">最终决策人</div>
+        <div class="name">Puneet Yadu Dalmia</div>
+        <div class="title">Managing Director &amp; CEO — DBL &amp; DCBL</div>
+        <div class="background">IIM-Bangalore 金牌 MBA；1999 年联合创立 JobsAhead.com（印度头部招聘网站，市占近 50%）；2007 年起执掌 Dalmia Bharat Group；现任 FICCI 副主席；主导 10 年 14% 产能 CAGR 扩张。影响力：高</div>
+      </div>
+      <div class="decision-card">
+        <div class="role">采购执行决策</div>
+        <div class="name">Rakesh Singh</div>
+        <div class="title">Assistant Executive Director (Head Purchase Operation) — Dalmia Bharat Group</div>
+        <div class="background">IIT Bombay 校友；集团采购运营负责人，掌控采购执行与供应商准入。影响力：高（日常采购第一决策层）</div>
+      </div>
+      <div class="decision-card">
+        <div class="role">原材料采购</div>
+        <div class="name">Tarun Ahuja</div>
+        <div class="title">Head Raw Materials Sourcing — Dalmia Bharat Group</div>
+        <div class="background">供应链/采购专家，曾任 ACC Ltd 煤炭采购与 CAPEX 采购负责人；负责原材料（燃料、替代燃料、辅料）采购。影响力：中</div>
+      </div>
+      <div class="decision-card">
+        <div class="role">财务审批</div>
+        <div class="name">Jayesh Doshi</div>
+        <div class="title">Whole Time Director &amp; CFO — Dalmia Bharat Limited</div>
+        <div class="background">集团 CFO，付款条件与资金审批的最终把关人（Bizkonnect 组织架构确认）。影响力：中</div>
+      </div>
+    </div>
+    <h3>影响力矩阵表</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>决策人</th>
+          <th>决策影响力</th>
+          <th>关注点</th>
+          <th>建议打动策略</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Puneet Yadu Dalmia (MD &amp; CEO)</td>
+          <td>高</td>
+          <td>产能扩张、成本领导力、绿色转型（碳负 2040）</td>
+          <td>以"低碳替代燃料 + 成本节约"价值主张向上触达，呼应其绿色品牌叙事</td>
+        </tr>
+        <tr>
+          <td>Rakesh Singh (Head Purchase Operation)</td>
+          <td>高</td>
+          <td>供应商资质、价格、交期、合规文件</td>
+          <td>直接对接：完整资质包 + 有竞争力报价 + 快速交期承诺</td>
+        </tr>
+        <tr>
+          <td>Tarun Ahuja (Head Raw Materials Sourcing)</td>
+          <td>中</td>
+          <td>燃料/原材料品质、供应稳定性、替代燃料 TSR 目标</td>
+          <td>提供生物质燃料样品 + 热值/灰分技术参数 + 稳定供应方案</td>
+        </tr>
+        <tr>
+          <td>Jayesh Doshi (CFO)</td>
+          <td>中</td>
+          <td>付款条款、现金流、汇率风险</td>
+          <td>提供灵活账期 + 美元/卢比双币种结算方案</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="info-note"><strong>五步法证据链（联系人身份判定）：</strong><br>
+[Step 1] 采信职位来源：优先级②官网 About Us 点名 "Puneet Yadu Dalmia - Managing Director &amp; CEO of DBL &amp; DCBL"（https://www.dalmiacement.com/about-us）+ FICCI 官网任职页（https://ficci.in/office-bearers-details/75416）<br>
+[Step 2] 决策链层级判定：层级 1 — MD &amp; CEO 为集团最高决策人（可直接签署合同）；日常采购执行层为 Rakesh Singh（Head Purchase Operation，层级 2）<br>
+[Step 3] 是否触发降档：否（职位明确、非通用邮箱、非 HR/IT 等非采购部门）<br>
+[Step 4] 是否触发升档：否（虽为家族企业且与公司同姓 Dalmia，但 CEO 职位本身已达最高档）<br>
+[Step 5] 最终判定档位：A — MD &amp; CEO，层级 1；若实际对接人为采购执行层，则按 B 档（采购主管，层级 2）判定</div>
+    <p class="source">来源：dalmiacement.com/about-us · linkedin.com/in/rakesh-singh-72a47b20 · linkedin.com/in/tarun-ahuja-a9561234 · rocketreach.co/tarun-ahuja-email_20179948 · login.bizkonnect.com/orgchart/Dalmia-Bharat-Group · ficci.in/office-bearers-details/75416</p>
+  </div>
+
+  <!-- ========== 第四章 · 财务与付款风控 ========== -->
+  <div class="card">
+    <h2><span class="num">四</span>财务与付款风控 <span class="biz-q">付款安不安全？该用什么条款？</span></h2>
+    <h3>风险信号表</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>风险项</th>
+          <th>现状</th>
+          <th>风险等级</th>
+          <th>数据来源</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>公司注册类型</td>
+          <td>上市公司（NSE: DALBHARAT / BSE: 542216），公众持股，治理规范</td>
+          <td><span class="badge badge-low">低</span></td>
+          <td>官网 Investor 页 + NSE/BSE 行情</td>
+        </tr>
+        <tr>
+          <td>公开财务数据</td>
+          <td>FY26 收入 Rs 14,804 Cr、EBITDA Rs 3,083 Cr、PAT Rs 1,157 Cr（+65% YoY）；Q1FY26 PAT Rs 395 Cr（+3 倍）</td>
+          <td><span class="badge badge-low">低</span></td>
+          <td>官网新闻稿 + Business Standard + Trendlyne</td>
+        </tr>
+        <tr>
+          <td>邮箱类型</td>
+          <td>企业域名邮箱（@dalmiacement.com / @dalmiabharat.com），无个人邮箱痕迹</td>
+          <td><span class="badge badge-low">低</span></td>
+          <td>官网 Contact / Investor 页</td>
+        </tr>
+        <tr>
+          <td>国家风险（Coface）</td>
+          <td>印度 Country Risk = B；Business Climate = A4；建筑业 Medium risk</td>
+          <td><span class="badge badge-mid">中</span></td>
+          <td>Coface 印度页（2025-04 更新）</td>
+        </tr>
+        <tr>
+          <td>国家外汇管制</td>
+          <td>RBI/FEMA 框架下贸易支付自由化，SWIFT 转账普及，备用 L/C 与保兑跟单 L/C 为可靠支付工具；卢比波动大（RBI 关注）</td>
+          <td><span class="badge badge-mid">中</span></td>
+          <td>Coface India Payment &amp; Collection 章节</td>
+        </tr>
+        <tr>
+          <td>贸易信用记录</td>
+          <td>上市公司长期存在 L/C、银行授信记录；中国信保角度建议投保 Sinosure 对冲政治/商业风险</td>
+          <td><span class="badge badge-mid">中</span></td>
+          <td>中国信保（线下申请，报告标注"建议投保 Sinosure"）</td>
+        </tr>
+        <tr>
+          <td>已知违约/破产/失信记录</td>
+          <td>无失信/破产/违约记录；存在 SFIO/IL&amp;FS 历史诉讼争议（未定罪，见第一章第 10 项）</td>
+          <td><span class="badge badge-mid">中</span></td>
+          <td>Moneylife + IL&amp;FS Media + indiankanoon.org</td>
+        </tr>
+        <tr>
+          <td>行业风险</td>
+          <td>Coface 建筑业评级 Medium risk；行业竞争加剧（Adani 并购扩张）、能源成本高企</td>
+          <td><span class="badge badge-mid">中</span></td>
+          <td>Coface Sector risks</td>
+        </tr>
+      </tbody>
+    </table>
+    <h3>付款方案建议表</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>订单金额区间</th>
+          <th>建议付款方式</th>
+          <th>风控前置措施</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>&lt; USD 5,000</td>
+          <td>T/T 100% 预付</td>
+          <td>小额试单验证（样品/备件）</td>
+        </tr>
+        <tr>
+          <td>USD 5,000 - 20,000</td>
+          <td>T/T 30% + 70% 见提单副本</td>
+          <td>首单 + Sinosure 投保 + 企业邮箱验证</td>
+        </tr>
+        <tr>
+          <td>&gt; USD 20,000</td>
+          <td>L/C 即期 或 T/T 30% + 70%（上市公司可协商 O/A + Sinosure 承保）</td>
+          <td>银行资信 + 法人/董事会身份验证 + 正式采购合同（PO）</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="warn-note"><strong>付款风控结论：</strong>Dalmia 为印度大型上市公司（Coface B），财务透明度高、无违约记录，付款风险整体低，可按上表执行且可适当放宽至 T/T 30%+70%；建议首单投保 Sinosure，后续凭其上市公司信用与银行授信协商 O/A 账期。注意防范冒名诈骗：官网明确警示"不接受在线订单、不要求预付"——若对方以 Dalmia 名义要求私下付款到个人账户，必为诈骗。</div>
+  </div>
+
+  <!-- ========== 第五章 · 行业需求信号 ========== -->
+  <div class="card">
+    <h2><span class="num">五</span>行业需求信号 <span class="biz-q">他所在的行业现在缺什么？我们能补什么？</span></h2>
+    <h3>市场概况数据</h3>
+    <div class="data-cards">
+      <div class="data-card">
+        <div class="label">目标行业市场规模</div>
+        <div class="value">USD 21.3B（2025）</div>
+        <div class="src">MarkNtel Advisors（marknteladvisors.com/research-library/india-cement-market.html）；IMARC 估 USD 21.0B（2025）</div>
+      </div>
+      <div class="data-card">
+        <div class="label">行业年增长率</div>
+        <div class="value">8.6% YoY（FY26）</div>
+        <div class="src">IBEF：印度水泥产量 FY26 达 491.4 MT（+8.6%）；IMARC 预测 2026-2034 CAGR 7.52%</div>
+      </div>
+      <div class="data-card">
+        <div class="label">中国占该品类进口</div>
+        <div class="value">数据暂缺</div>
+        <div class="src">印度水泥自给自足：2024 年水泥进口仅 USD 151M（OEC）；水泥设备 HS 8474 印度为净出口（Zauba $73M 出口）；中国在设备进口中占比无公开精确数据</div>
+      </div>
+      <div class="data-card">
+        <div class="label">本地货币汇率走势</div>
+        <div class="value">INR 88→95，近12月贬值约 7%</div>
+        <div class="src">Trading Economics：USD/INR 95.34（2026-08-06）；2024 年底 85.47（Focus Economics）；2025 年贬值 5.5%</div>
+      </div>
+    </div>
+    <h3>需求-供给对照表</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>该行业需求痛点</th>
+          <th>我方能提供的对应能力</th>
+          <th>转化成谈判筹码的话术</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>脱碳合规压力：GHG 排放强度目标规则 2025 已通知，水泥窑需降低化石燃料占比</td>
+          <td>生物质制粒/预处理成套设备（AGICO 核心能力），替代燃煤/焦炭</td>
+          <td>"贵司承诺 2040 碳负，行业 TSR 目标 25%——我方生物质燃料成套方案可直接降低窑炉碳排放与燃料成本双目标"</td>
+        </tr>
+        <tr>
+          <td>燃料成本高企：能源占水泥生产成本 30-40%，煤价波动大</td>
+          <td>生物质颗粒燃料供应 + 制粒生产线（自有工厂直供）</td>
+          <td>"替代燃料热值/价格测算表：每吨熟料燃料成本可降 X%，年节约 Rs Y Cr"</td>
+        </tr>
+        <tr>
+          <td>备件/磨耗件采购成本与交期：进口备件（FLSmidth 等）价格高、交期 6-12 月</td>
+          <td>磨机衬板、输送设备、耐磨件等国产化替代（重工制造能力）</td>
+          <td>"同等材质标准，价格较欧洲原厂低 30-40%，交期缩短至 45-60 天"</td>
+        </tr>
+        <tr>
+          <td>新建/扩建项目设备配套：Kadapa Line-2 等产能扩张持续</td>
+          <td>输送、破碎、除尘等辅机设备配套供货</td>
+          <td>"新线项目配套辅机一站式供应，降低 EPC 分包成本"</td>
+        </tr>
+      </tbody>
+    </table>
+    <h3>政策风险提示</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>政策变化</th>
+          <th>影响</th>
+          <th>来源</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>GHG 排放强度目标规则 2025（2026-03 通知）</td>
+          <td>水泥企业须降低排放强度，替代燃料/低碳设备需求上升（利我方生物质方案）</td>
+          <td>chemistryworld.com/opinion/accelerating-decarbonisation-for-indias-cement-industry/4022929.article</td>
+        </tr>
+        <tr>
+          <td>印度净零 2070 目标 + NITI Aayog 水泥脱碳路线图（2026-01）</td>
+          <td>行业长期低碳转型，替代燃料 TSR 25% 目标（现仅 4%），替代燃料市场空间大</td>
+          <td>niti.gov.in/sites/default/files/2026-01/Roadmap_for_Cement_Sector_Decarbonaisation.pdf</td>
+        </tr>
+        <tr>
+          <td>美国对印 27% 对等关税（2025-04 生效）</td>
+          <td>对水泥内销市场影响有限，但间接推高进口设备/零部件成本，利好本土替代</td>
+          <td>Coface India Country Report</td>
+        </tr>
+        <tr>
+          <td>印度卢比持续贬值（近12月 -7%），RBI 关注汇率波动</td>
+          <td>美元计价进口成本上升；对中方出口商而言收款以美元计可对冲，但需锁定汇率条款</td>
+          <td>tradingeconomics.com/india/currency</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ========== 第六章 · 竞争对手情报 ========== -->
+  <div class="card">
+    <h2><span class="num">六</span>竞争对手情报 <span class="biz-q">谁在跟他做生意？我们凭什么赢？</span></h2>
+    <h3>竞品对标表</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>竞品名</th>
+          <th>国家</th>
+          <th>主打品类</th>
+          <th>价格区间</th>
+          <th>交期</th>
+          <th>优势</th>
+          <th>弱点</th>
+          <th>我方拿单策略</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>FLSmidth</td>
+          <td>丹麦</td>
+          <td>水泥成套设备 + 替代燃料系统 + 可持续方案（与 Dalmia 已合作煅烧粘土项目）</td>
+          <td>高（项目制，百万美元级）</td>
+          <td>6-12 月</td>
+          <td>全球品牌、全套工程方案、与 Dalmia 深度合作</td>
+          <td>价格高、交期长、非燃料端专家</td>
+          <td>聚焦其未覆盖的燃料/备件缝隙，以"快速交付+性价比"切入</td>
+        </tr>
+        <tr>
+          <td>Sinoma International（中材国际）</td>
+          <td>中国</td>
+          <td>水泥生产线 EPC、单机设备、备件</td>
+          <td>中高</td>
+          <td>8-14 月</td>
+          <td>成本优势、全套中国制造供应链</td>
+          <td>品牌溢价弱、印度本地服务网络有限</td>
+          <td>差异化定位"轻资产配套"而非 EPC 总包，避免正面竞争</td>
+        </tr>
+        <tr>
+          <td>thyssenkrupp</td>
+          <td>德国</td>
+          <td>水泥窑系统、粉磨系统</td>
+          <td>极高</td>
+          <td>12 月+</td>
+          <td>高端技术、可靠耐用</td>
+          <td>价格极高、交期最长</td>
+          <td>不做整线竞争，只做其配套备件/耗材替代</td>
+        </tr>
+        <tr>
+          <td>中国备件贸易商（如 Bianyun Trading 等）</td>
+          <td>中国</td>
+          <td>磨机衬板、破碎机耐磨件、窑部件</td>
+          <td>低</td>
+          <td>30-60 天</td>
+          <td>价格最低、响应快</td>
+          <td>质量参差、无认证、无售后体系</td>
+          <td>以工厂直供+国际认证+质量保证书拉开与贸易商差距</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="info-note"><strong>差异化优势总结：</strong>Dalmia 现有供应链以欧洲工程巨头（FLSmidth 等）为设备主源，价格高、交期长；中国备件贸易商则质量不可控。我方（AGICO）定位"绿色燃料端 + 重工配套"双赛道：生物质/替代燃料成套设备直接呼应其低碳战略（FLSmidth 不擅长、贸易商做不了），备件国产化以"工厂直供 + 国际认证 + 45-60 天交期"填补两者之间的价值空档——这正是既有供应链的结构性缺口。</div>
+    <p class="source">来源：FLSmidth 与 Dalmia 合作新闻（https://www.dalmiacement.com/media/press-release/dalmia-bharat-flsmidth-join-hands-to-develop-more-sustainability-solutions）· Sinoma International 官网（http://www.sinoma.com.cn/en/gongsiyewu/zhuyingyewu/zhuangbeiyewu/）· thyssenkrupp 案例（https://www.zkg.de/en/artikel/zkg_thyssenkrupp_wins_major_contract_to_build_one_of_the_largest_cement_plants-2507394.html）· 中国备件贸易商示例（https://www.bianyuntrading.com/）· 印度水泥行业竞争格局（https://www.ibef.org/industry/cement-india）</p>
+  </div>
+
+  <!-- ========== 第七章 · 线上足迹与活跃度 ========== -->
+  <div class="card">
+    <h2><span class="num">七</span>线上足迹与活跃度 <span class="biz-q">他线上活跃吗？营销投入几何？</span></h2>
+    <div class="data-cards">
+      <div class="data-card">
+        <div class="label">SimilarWeb 月访问量</div>
+        <div class="value">3.14 万</div>
+        <div class="src">similarweb.com/website/dalmiacement.com（全球排名 #894,298，印度 #68,751，2026-06 数据）</div>
+      </div>
+      <div class="data-card">
+        <div class="label">SimilarWeb 访客来源国</div>
+        <div class="value">印度 92.1% / 美国 5.7% / 英国 1.8%</div>
+        <div class="src">similarweb.com/website/dalmiacement.com（Top Countries 2026-06）</div>
+      </div>
+      <div class="data-card">
+        <div class="label">Google Trends 品牌热度</div>
+        <div class="value">数据暂缺</div>
+        <div class="src">trends.google.com 需交互查询，自动抓取未获可靠序列数据；参考：品牌在印度为行业 Top4，2023-2025 多次全国性广告战役（BusinessWire India 报道）</div>
+      </div>
+      <div class="data-card">
+        <div class="label">Meta Ad Library 广告</div>
+        <div class="value">数据暂缺</div>
+        <div class="src">facebook.com/ads/library 需登录交互查询（2026-08-07 抓取仅返回框架）；已知 2023 年 Homemaker 多平台数字广告战役（LinkedIn/FB/IG/Twitter/YT/WhatsApp，官网新闻稿）</div>
+      </div>
+      <div class="data-card">
+        <div class="label">LinkedIn 公司页</div>
+        <div class="value">270,313 粉丝 / 5001-10000 员工</div>
+        <div class="src">linkedin.com/company/dalmiacement（每周 1-2 帖，互动数百至上千）</div>
+      </div>
+      <div class="data-card">
+        <div class="label">Facebook / Instagram 主页</div>
+        <div class="value">活跃（IG 每月多帖）</div>
+        <div class="src">instagram.com/mydalmiacement（22K 粉、1,679 帖）；facebook.com/MyDalmiaCement 运营中</div>
+      </div>
+      <div class="data-card">
+        <div class="label">YouTube 频道</div>
+        <div class="value">活跃（8.93K 订阅 / 555 视频）</div>
+        <div class="src">youtube.com/@MyDalmiaCement（8.93K 订阅、555 视频）；集团频道 DalmiaBharatGroup 12.7K 订阅、453 视频</div>
+      </div>
+      <div class="data-card">
+        <div class="label">官网更新频率（Wayback）</div>
+        <div class="value">高频（每月 ≥ 1 次）</div>
+        <div class="src">web.archive.org CDX API：2025-01 至 2026-06 共 17 次存档（20250116/20250210/20250306/20250402/20250504/20250705/20250805/20250905/20251004/20251114/20251206/20260103/20260210/20260301/20260520/20260611 等）</div>
+      </div>
+    </div>
+    <div class="info-note"><strong>活跃度综合评估：</strong><span class="badge badge-low">高</span>&nbsp;&nbsp;官网月度更新、LinkedIn 周更（互动高）、YouTube 持续发布（555 视频）、IG 活跃（1,679 帖）；2023 年即展开六平台数字广告战役，营销投入处于印度水泥行业第一梯队，属高活跃度大型 B2C+B2B 双线品牌。</div>
+  </div>
+
+  <!-- ========== 第八章 · 机会点与切入路径 ========== -->
+  <div class="card">
+    <h2><span class="num">八</span>机会点与切入路径 <span class="biz-q">有什么具体的成交机会？</span></h2>
+    <h3>机会点评分表</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>机会点</th>
+          <th>匹配度</th>
+          <th>可行性</th>
+          <th>优先级</th>
+          <th>具体切入动作</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>生物质/替代燃料设备与燃料供应（呼应 TSR 25% 目标 + GHG 规则 2025）</td>
+          <td>中</td>
+          <td>中</td>
+          <td>P2</td>
+          <td>提供替代燃料热值/成本测算方案，触达 Tarun Ahuja（原材料采购）</td>
+        </tr>
+        <tr>
+          <td>磨机衬板/输送/耐磨备件国产化替代（对标 FLSmidth 高价备件）</td>
+          <td>中</td>
+          <td>高</td>
+          <td>P2</td>
+          <td>以样品+认证+45-60 天交期报价，触达 Rakesh Singh（采购运营）</td>
+        </tr>
+        <tr>
+          <td>Kadapa Line-2 等新建项目配套辅机（2026-07 已动工）</td>
+          <td>低</td>
+          <td>中</td>
+          <td>P3</td>
+          <td>关注 EPC 分包窗口，提供输送/除尘辅机配套</td>
+        </tr>
+        <tr>
+          <td>耐火材料协同（DBRL 中国线 OGL 已有合作基础）</td>
+          <td>中</td>
+          <td>中</td>
+          <td>P3</td>
+          <td>借 DBRL 中国供应链渠道建立集团内信任背书</td>
+        </tr>
+      </tbody>
+    </table>
+    <h3>3 个破冰话题（基于真实发现）</h3>
+    <ul class="icebreaker-list">
+      <li><strong>话题一 · 祝贺 FY26 业绩：</strong>"恭喜贵司 FY26 PAT 增长 65% 至 Rs 1,157 Cr（来源：官网 2026-04-28 新闻稿）。在如此强劲的现金流下，贵司对 Kadapa Line-2 等新线项目的燃料与备件配套是否有降本规划？"</li>
+      <li><strong>话题二 · 碳负承诺落地：</strong>"贵司是全球首批承诺 2040 碳负的水泥企业、CDP 2018 低碳转型全球第一（来源：官网 About + CDP）。行业 TSR 替代燃料目标 25%、贵司现处低位——我方可提供生物质制粒成套方案，直接贡献排放强度下降。"</li>
+      <li><strong>话题三 · 供应链降本：</strong>"贵司设备主供 FLSmidth（官网合作新闻），进口备件交期 6-12 月。我方同材质标准备件交期 45-60 天、价格低 30-40%，可提供免费样品与第三方检测报告（来源：我方工厂能力 + 行业对标）。"</li>
+    </ul>
+    <div class="info-note"><strong>首次切入策略：</strong>首封邮件走官网联系渠道（customercare@dalmiacement.com 或官网 Contact 表单）并同步 LinkedIn 触达 Rakesh Singh / Tarun Ahuja：定位"绿色低碳配套商"，附件含①Dalmia 专属替代燃料成本测算表（引用 TSR 25% + GHG 规则 2025）②备件国产化对比清单（对标 FLSmidth 型号）③公司资质包与 ISO 证书。主旨以"帮贵司在 GHG 新规下降本"开场，而非推销产品。</div>
+  </div>
+
+  <!-- ========== 第九章 · 成交作战计划 ========== -->
+  <div class="card">
+    <h2><span class="num">九</span>成交作战计划 <span class="biz-q">下一步怎么打？7天/30天/90天路径</span></h2>
+    <h3>时间线行动表</h3>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:12%;">时间节点</th>
+          <th style="width:32%;">具体动作</th>
+          <th style="width:12%;">负责人</th>
+          <th style="width:22%;">成功标准</th>
+          <th style="width:22%;">依赖前置条件</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>7 天内</td>
+          <td>通过官网联系渠道（customercare@dalmiacement.com / Contact 表单）+ LinkedIn 触达 Rakesh Singh（Head Purchase Operation），发出首封"绿色低碳配套商"价值邮件（主旨：GHG 新规下降本，非推销）</td>
+          <td>业务员</td>
+          <td>邮件送达并获回复，或 LinkedIn 已读确认</td>
+          <td>官方邮箱验证（防冒名诈骗）；企业域名收件确认</td>
+        </tr>
+        <tr>
+          <td>7 天内</td>
+          <td>制作 Dalmia 专属方案包：替代燃料成本测算表（引用 TSR 25% + GHG 规则 2025）+ 备件国产化对比清单（对标 FLSmidth 型号）+ 公司资质包（ISO/工厂实景/出口业绩）</td>
+          <td>业务员 + 技术</td>
+          <td>方案包定稿并随首封邮件附件发出</td>
+          <td>我方产品资料与认证文件齐备</td>
+        </tr>
+        <tr>
+          <td>7 天内</td>
+          <td>完成 Sinosure 投保预审咨询与公司尽调资料准备（营业执照/审计报告/银行资信证明），为报价阶段投保铺路</td>
+          <td>业务员</td>
+          <td>Sinosure 预审通过 / 材料清单齐备</td>
+          <td>无（与对方进度无关，可并行）</td>
+        </tr>
+        <tr>
+          <td>7 天内（备用）</td>
+          <td>若 7 天内无回应：触发备用动作——LinkedIn 定向触达 Tarun Ahuja（Head Raw Materials Sourcing），并报名印度水泥行业展会（CEMTECH India / World Cement Conference）争取线下接触</td>
+          <td>业务员</td>
+          <td>获得第二触点回复或展会邀约</td>
+          <td>第一触点已沉默 7 天</td>
+        </tr>
+        <tr>
+          <td>30 天内</td>
+          <td>与采购/技术召开首轮线上会议，确认需求清单（燃料规格/热值/灰分，备件型号/图纸/年用量）</td>
+          <td>业务员 + 技术</td>
+          <td>需求清单书面确认（邮件回执）</td>
+          <td>对方回应并进入沟通</td>
+        </tr>
+        <tr>
+          <td>30 天内</td>
+          <td>寄送样品（生物质颗粒样品 + 检测报告，或备件样件）+ 技术规格书，覆盖 Tarun Ahuja / Rakesh Singh 两个触点</td>
+          <td>技术</td>
+          <td>样品签收（DHL/FedEx 追踪确认）</td>
+          <td>需求清单确认</td>
+        </tr>
+        <tr>
+          <td>30 天内</td>
+          <td>输出正式报价单：T/T 30%+70% 见提单副本，含美元/卢比双币种条款与汇率锁定建议（卢比近12月 -7%）</td>
+          <td>业务员</td>
+          <td>报价单发出并进入谈判</td>
+          <td>样品/规格确认</td>
+        </tr>
+        <tr>
+          <td>90 天内</td>
+          <td>争取 USD 5,000-20,000 首单试单（备件批量或燃料样品批量），执行 T/T 30%+70% + Sinosure 投保</td>
+          <td>业务员 + 信保</td>
+          <td>首单签约并收到 30% 预付款</td>
+          <td>报价谈判完成；Sinosure 保单生效</td>
+        </tr>
+        <tr>
+          <td>90 天内</td>
+          <td>试单交付验收合格后，签署年度框架供货协议（含价格调整机制与季度滚动订单条款）</td>
+          <td>主管</td>
+          <td>框架协议双方签署</td>
+          <td>首单交付验收合格</td>
+        </tr>
+        <tr>
+          <td>90 天内</td>
+          <td>横向拓展集团其他业务线：DBRL 耐火材料（借 OGL 中国线背书）、糖业（Dalmia Bharat Sugar）、Kadapa Line-2 新建项目辅机配套</td>
+          <td>主管</td>
+          <td>第二业务线进入沟通阶段</td>
+          <td>框架协议签署后推进</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ========== 附：信息来源清单 ========== -->
+  <div class="card">
+    <h2><span class="num">附</span>完整信息来源清单</h2>
+    <ol class="sources-list">
+      <li>Dalmia Bharat 官网首页：https://www.dalmiacement.com/（产能/销量/新闻中心）</li>
+      <li>官网 About Us：https://www.dalmiacement.com/about-us（1939 创立、54.7 MnT 产能、董事会名单、Puneet Dalmia 职务）</li>
+      <li>官网 Contact Us：https://www.dalmiacement.com/contact-us（地址/电话/邮箱）</li>
+      <li>官网 Investor：https://www.dalmiacement.com/investor（FY26 业绩、市值）</li>
+      <li>官网 FY26 业绩新闻稿：https://www.dalmiacement.com/media/press-release/dalmia-bharat-robust-financial-performance-fy26-pat-jumps-65-percent（PAT +65% Rs 1,157 Cr）</li>
+      <li>FLSmidth 合作新闻：https://www.dalmiacement.com/media/press-release/dalmia-bharat-flsmidth-join-hands-to-develop-more-sustainability-solutions</li>
+      <li>Kadapa Line-2 动工：https://www.linkedin.com/posts/dalmiabharatcement_dalmiabharat-buildingbharat-groundbreaking-activity-7484966766943563778-kj7O</li>
+      <li>LinkedIn 公司页：https://www.linkedin.com/company/dalmiacement（270,313 粉、员工规模）</li>
+      <li>Rakesh Singh LinkedIn：https://in.linkedin.com/in/rakesh-singh-72a47b20（Head Purchase Operation）</li>
+      <li>Tarun Ahuja LinkedIn/RocketReach：https://in.linkedin.com/in/tarun-ahuja-a9561234 / https://rocketreach.co/tarun-ahuja-email_20179948（Head Raw Materials Sourcing）</li>
+      <li>Bizkonnect 组织架构：https://login.bizkonnect.com/orgchart/Dalmia-Bharat-Group（CFO Jayesh Doshi）</li>
+      <li>FICCI 任职页：https://ficci.in/office-bearers-details/75416（Puneet Dalmia 副主席）</li>
+      <li>Puneet Dalmia 履历：https://www.dalmiabharat.com/promoter/puneet-dalmia/ + https://prodcd.isb.edu/media/kaefmu0o/puneet-dalmia.pdf（JobsAhead 1999）</li>
+      <li>WHOIS/RDAP：https://rdap.verisign.com/com/v1/domain/dalmiacement.com（1997-12-05 注册）</li>
+      <li>Wayback CDX：http://web.archive.org/cdx/search/cdx?url=dalmiacement.com&output=text&limit=40&from=2025（月度存档）</li>
+      <li>SimilarWeb：https://www.similarweb.com/website/dalmiacement.com/（3.14 万访问、来源国、年营收 &gt; $1B）</li>
+      <li>Volza 进口记录：https://www.volza.com/company-profile/dalmia-cement-bharat-ltd-117272/（5,929 条提单）</li>
+      <li>ImportGenius：https://www.importgenius.com/india/importers/dalmia-cement-bharat-limited</li>
+      <li>Panjiva：https://panjiva.com/Dalmia-Cement-Bharat-Ltd/61960938</li>
+      <li>D&amp;B 档案：https://www.dnb.com/business-directory/company-profiles.dalmia_cement_(bharat)_limited.b81da9793a355d39514dc97e97344274.html</li>
+      <li>ZaubaCorp 工商：https://www.zaubacorp.com/DALMIA-BHARAT-LIMITED-L14200TN2013PLC112346</li>
+      <li>Coface India：https://www.coface.com/news-economy-and-insights/business-risk-dashboard/country-risk-files/india（Country Risk B、Business Climate A4）</li>
+      <li>OpenSanctions：https://www.opensanctions.org/search/?q=Dalmia+Bharat（仅 GEM 能源库，非制裁名单；Puneet Dalmia 无记录）</li>
+      <li>Instagram：https://www.instagram.com/mydalmiacement/（22K 粉、1,679 帖）</li>
+      <li>Facebook：https://www.facebook.com/MyDalmiaCement/</li>
+      <li>YouTube：https://www.youtube.com/@MyDalmiaCement（8.93K 订阅、555 视频）</li>
+      <li>DBRL LinkedIn：https://in.linkedin.com/company/dalmiabharatrefractories（OGL China 关联）</li>
+      <li>负面舆情：https://www.moneylife.in/article/complainant-as-alleged-fraudster-dalmia-bharats-false-complaint-unravels-in-7-years/80385.html（SFIO/ISSL Rs 416 Cr）+ https://www.ilfsindia.com/news.aspx（Rs 350 Cr 指控）+ https://scanx.trade/stock-market-news/stocks/madras-high-court-quashes-120-crore-compensation-claim-against-dalmia-bharat-sugar/20785532 + https://indiankanoon.org/doc/51015511/</li>
+      <li>印度水泥市场：https://www.marknteladvisors.com/research-library/india-cement-market.html（USD 21.3B/2025）+ https://www.ibef.org/industry/cement-presentation（491.4 MT FY26）+ https://www.imarcgroup.com/india-cement-market（CAGR 7.52%）</li>
+      <li>行业政策：https://niti.gov.in/sites/default/files/2026-01/Roadmap_for_Cement_Sector_Decarbonaisation.pdf + https://www.chemistryworld.com/opinion/accelerating-decarbonisation-for-indias-cement-industry/4022929.article（GHG 规则 2025）+ https://www.cmaindia.org/the-indian-cement-industry-green-growth-initiatives（TSR 25% 目标）</li>
+      <li>汇率：https://tradingeconomics.com/india/currency（USD/INR 95.34，2026-08-06）+ https://www.focus-economics.com/country-indicator/india/exchange-rate/（2024 底 85.47）</li>
+      <li>OEC 印度水泥贸易：https://oec.world/en/profile/bilateral-product/cement/reporter/ind（进口 USD 151M）</li>
+      <li>UN Global Compact：https://unglobalcompact.org/what-is-gc/participants/68641-Dalmia-Cement-Bharat-Limited</li>
+      <li>Business Standard 业绩：https://www.business-standard.com/companies/quarterly-results/dalmia-bharat-q2fy26-results-net-profit-up-multifold-at-239-crore-125101700643_1.html</li>
+    </ol>
+  </div>
+
+  <footer class="report-footer">
+    本报告基于公开合法渠道信息生成，仅作为业务决策参考，不构成法律或财务意见。<br>
+    生成人：通用国际集团 · Accio Work 账号：1760185715_971001
+  </footer>
+
+</div>
+</body>
+</html>

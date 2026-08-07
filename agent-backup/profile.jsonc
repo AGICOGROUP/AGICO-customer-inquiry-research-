@@ -1,0 +1,71 @@
+// Accio Agent 配置，可由 UI 或 API 修改
+
+{
+  "id": "MID-64946028U1785834-C710AA-2877-861061",
+  "accountId": "1778946028",
+  "name": "multip-批量询盘客户背调与跟进计划",
+  "avatar": "https://sc02.alicdn.com/kf/Abe489def5dcc47c29f3d246360de4d526.png",
+  "avatarUrl": "https://sc02.alicdn.com/kf/Abe489def5dcc47c29f3d246360de4d526.png",
+  "description": "抓取最新10条询盘并同步进行深度调研，更具调研结果给出行动建议与草拟邮件",
+  "vibe": "professional",
+  "model": {
+    "provider": "accio",
+    "name": "1Chronos-G5p2V9sA2mK7",
+    "displayName": "GLM-5.2"
+  },
+  "runtime": "local",
+  "toolInclude": [
+    "list",
+    "read",
+    "grep",
+    "glob",
+    "ripgrep",
+    "write",
+    "edit",
+    "web_search",
+    "web_fetch",
+    "product_supplier_search",
+    "bash",
+    "process",
+    "cron",
+    "image_generate",
+    "image_edit",
+    "see_image",
+    "video_generate_submit",
+    "video_generate_status",
+    "get_weather",
+    "get_time",
+    "get_location",
+    "listen_gmail_reply",
+    "unlisten_gmail",
+    "ask_user",
+    "present_files",
+    "skill",
+    "plugin",
+    "memory_search",
+    "memory_get",
+    "task_create",
+    "task_get",
+    "task_update",
+    "task_list",
+    "sessions_spawn",
+    "sessions_list",
+    "sessions_history",
+    "sessions_send"
+  ],
+  "creator": "user",
+  "agentType": "default",
+  "pluginIds": [
+    "okki-crm",
+    "knowledge-base-plugin",
+    "cogito-deep-research-plugin"
+  ],
+  "origin": {
+    "kind": "user",
+    "installedAt": 1785834290234
+  },
+  "createdAt": "2026-08-04T09:04:50.234Z",
+  "updatedAt": "2026-08-06T01:06:38.882Z",
+  "localMemoryIndex": true,
+  "skillHarvestMode": "auto"
+}

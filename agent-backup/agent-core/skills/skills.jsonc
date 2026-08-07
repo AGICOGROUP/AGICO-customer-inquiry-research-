@@ -1,0 +1,54 @@
+{
+  "skills": [
+    {
+      "id": "[Harvest-SubAgent] OKKI CRM 邮件批量正文提取",
+      "name": "[Harvest-SubAgent] OKKI CRM 邮件批量正文提取",
+      "version": "",
+      "enabled": true,
+      "kind": "directory",
+      "entryName": "crm\\okki-mail-batch-extract",
+      "description": "在 OKKI CRM (crm.xiaoman.cn) 中通过 API 或点击回退方式批量提取带特定标签的未读邮件正文。适用于需要快速获取询盘内容而不逐封手动打开的场景。",
+      "installPath": "C:\\Users\\Administrator\\.accio\\accounts\\1778946028_971001\\agents\\MID-64946028U1785834-C710AA-2877-861061\\agent-core\\skills\\crm\\okki-mail-batch-extract"
+    },
+    {
+      "id": "[Harvest-SubAgent] OKKI CRM 邮件列表侦察",
+      "name": "[Harvest-SubAgent] OKKI CRM 邮件列表侦察",
+      "version": "",
+      "enabled": true,
+      "kind": "directory",
+      "entryName": "crm\\okki-mail-scout",
+      "description": "在 OKKI CRM (crm.xiaoman.cn) 中定位并筛选满足特定视觉与标签条件的邮件。通过 JS 注入精准提取未读状态（蓝色小点）与自定义标签，避免 ARIA 快照缺失视觉信息的缺陷。",
+      "installPath": "C:\\Users\\Administrator\\.accio\\accounts\\1778946028_971001\\agents\\MID-64946028U1785834-C710AA-2877-861061\\agent-core\\skills\\crm\\okki-mail-scout"
+    },
+    {
+      "id": "[Harvest-SubAgent] OKKI CRM 邮件标签结构探测",
+      "name": "[Harvest-SubAgent] OKKI CRM 邮件标签结构探测",
+      "version": "",
+      "enabled": true,
+      "kind": "directory",
+      "entryName": "crm\\okki-mail-tag-structure",
+      "description": "在 OKKI CRM (crm.xiaoman.cn) 中通过浏览器控制台执行 JS 脚本，调用内部 API 获取邮件列表并解析标签字段（tag_list）的完整数据结构。适用于需要自动化处理邮件标签、筛选特定标签邮件或理解标签系统底层结构的场景。",
+      "installPath": "C:\\Users\\Administrator\\.accio\\accounts\\1778946028_971001\\agents\\MID-64946028U1785834-C710AA-2877-861061\\agent-core\\skills\\crm\\okki-mail-tag-structure"
+    },
+    {
+      "id": "new-inquiry-screener",
+      "name": "new-inquiry-screener",
+      "version": "",
+      "enabled": true,
+      "kind": "directory",
+      "entryName": "new-inquiry-screener",
+      "description": "新询盘即时背调与跟进全流程。自动进入OKKI CRM邮件模块 →\n先筛选\"未读邮件\"（预满足条件1）→ 再识别\"接收分发邮件\"标签（条件2）→\n提取询盘内容 → 九层穿透深度背调（合规前置→多维抓取→行业匹配→交叉验证→评分评级）→\n询盘分析与跟进策略 → 英文回复邮件草稿 → 记录CRM →\n每个客户单独生成中文版PDF背调报告（{客户名称}_searchreport.pdf）。\n触发：任何涉及\"新询盘\"、\"询盘背调\"、\"跟进询盘\"、\"识别新询盘邮件\"、\n\"背调客户\"、\"inquiry follow-up\"的请求。\n跨会话进度追踪，不重复处理已完成的询盘。\n已内置OKKI CRM数据结构缓存，执行时直接用API提取，不分析页面。",
+      "installPath": "C:\\Users\\Administrator\\.accio\\accounts\\1778946028_971001\\agents\\MID-64946028U1785834-C710AA-2877-861061\\agent-core\\skills\\new-inquiry-screener"
+    },
+    {
+      "id": "[Harvest-SubAgent] 邮件前缀深度情报挖掘",
+      "name": "[Harvest-SubAgent] 邮件前缀深度情报挖掘",
+      "version": "",
+      "enabled": true,
+      "kind": "directory",
+      "entryName": "research\\email-osint-deep-dive",
+      "description": "针对仅有邮箱和姓名的有限线索客户，通过拆解邮箱前缀（人名+地区代码）、LinkedIn定向搜索及海关数据交叉验证，快速锁定真实身份与公司背景。适用于Gmail等免费邮箱但询盘参数具体的B2B场景。",
+      "installPath": "C:\\Users\\Administrator\\.accio\\accounts\\1778946028_971001\\agents\\MID-64946028U1785834-C710AA-2877-861061\\agent-core\\skills\\research\\email-osint-deep-dive"
+    }
+  ]
+}
