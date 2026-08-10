@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>买家背调作战地图 · {{COMPANY_NAME}}</title>
+<style>
+  :root{
+    --ink:#1f2937; --sub:#6b7280; --line:#e5e7eb; --bg:#f7f8fa; --card:#ffffff;
+    --brand:#1f4e79; --brand-soft:#eaf1f8;
+    --risk-low-bg:#eaf7ef; --risk-low-border:#4c9a6a; --risk-low-text:#276b45;
+    --risk-mid-bg:#fdf5e6; --risk-mid-border:#c98a2b; --risk-mid-text:#8a5c14;
+    --risk-high-bg:#fdecec; --risk-high-border:#c0524a; --risk-high-text:#8f342c;
+    --risk-extreme-bg:#f3e8f7; --risk-extreme-border:#8e4fa8; --risk-extreme-text:#5f2d73;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;padding:0;background:var(--bg,#f7f8fa);color:var(--ink,#1f2937);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    line-height:1.65;}
+  body::before{content:"";position:fixed;inset:-80%;z-index:-1;opacity:0.15;
+    background-image:url('https://agicoengineering.com/wp-content/uploads/2026/07/agicogroup_background.png');
+    background-repeat:repeat;background-size:auto;transform:rotate(45deg);}
+  .wrap{max-width:1000px;margin:0 auto;padding:32px 24px 80px;}
+
+  header.report-header{background:var(--brand,#1f4e79);color:#fff;border-radius:12px;padding:28px 32px;margin-bottom:16px;}
+  header.report-header h1{margin:0 0 6px;font-size:22px;font-weight:600;}
+  header.report-header .subtitle{font-size:13px;opacity:.85;margin-bottom:14px;}
+  header.report-header .meta{font-size:13px;opacity:.94;display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 20px;}
+  header.report-header .meta span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+  /* 合规红线专用高亮：三种状态 */
+  tr.compliance-row-pass td{background:linear-gradient(90deg, var(--risk-low-bg) 0%, transparent 100%);}
+  tr.compliance-row-pass td:first-child{border-left:4px solid var(--risk-low-border);font-weight:600;color:var(--risk-low-text);}
+  tr.compliance-row-warn td{background:linear-gradient(90deg, var(--risk-mid-bg) 0%, transparent 100%);}
+  tr.compliance-row-warn td:first-child{border-left:4px solid var(--risk-mid-border);font-weight:600;color:var(--risk-mid-text);}
+  tr.compliance-row-fail td{background:linear-gradient(90deg, var(--risk-high-bg) 0%, transparent 100%);}
+  tr.compliance-row-fail td:first-child{border-left:4px solid var(--risk-high-border);font-weight:600;color:var(--risk-high-text);}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:24px 28px;margin-bottom:20px;}
+  .card h2{font-size:16px;margin:0 0 6px;color:var(--brand);display:flex;align-items:center;gap:10px;}
+  .card h2 .num{display:inline-flex;align-items:center;justify-content:center;
+    min-width:34px;height:28px;padding:0 10px;border-radius:14px;background:var(--brand,#1f4e79);
+    color:#fff;font-size:13px;font-weight:600;}
+  .card h2 .biz-q{font-size:12.5px;color:var(--sub);font-weight:400;margin-left:6px;}
+  .card h3{font-size:13.5px;margin:16px 0 8px;color:var(--ink);}
+  .card p{font-size:13.5px;margin:6px 0;}
+  .source{font-size:12px;color:var(--sub);margin-top:8px;}
+
+  table{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0;}
+  table th,table td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top;color:#1f2937;}
+  table th{background:var(--bg);font-weight:500;color:var(--sub);}
+
+  .badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:500;
+    border:1px solid transparent;}
+  .badge-low{background:var(--risk-low-bg);border-color:var(--risk-low-border);color:var(--risk-low-text);}
+  .badge-mid{background:var(--risk-mid-bg);border-color:var(--risk-mid-border);color:var(--risk-mid-text);}
+  .badge-high{background:var(--risk-high-bg);border-color:var(--risk-high-border);color:var(--risk-high-text);}
+  .badge-extreme{background:var(--risk-extreme-bg);border-color:var(--risk-extreme-border);color:var(--risk-extreme-text);}
+  .badge-neutral{background:var(--bg);border-color:var(--line);color:var(--sub);}
+
+  .warn-note{background:var(--risk-mid-bg);border:1px solid var(--risk-mid-border);border-radius:8px;
+    padding:10px 14px;font-size:13px;color:var(--risk-mid-text);margin:10px 0;}
+  .info-note{background:var(--brand-soft);border:1px solid var(--line);border-radius:8px;
+    padding:10px 14px;font-size:13px;color:var(--brand);margin:10px 0;}
+
+  .data-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:14px 0;}
+  .data-card{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--bg);}
+  .data-card .label{font-size:11.5px;color:var(--sub);margin-bottom:4px;}
+  .data-card .value{font-size:18px;font-weight:600;color:var(--brand);margin-bottom:6px;}
+  .data-card .src{font-size:11px;color:var(--sub);word-break:break-all;}
+
+  .decision-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin:14px 0;}
+  .decision-card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--bg);}
+  .decision-card .role{font-size:11px;color:var(--sub);text-transform:uppercase;letter-spacing:.5px;}
+  .decision-card .name{font-size:16px;font-weight:600;color:var(--ink);margin:4px 0;}
+  .decision-card .title{font-size:12.5px;color:var(--sub);margin-bottom:8px;}
+  .decision-card .background{font-size:12.5px;color:var(--ink);}
+
+  .icebreaker-list{margin:8px 0;padding-left:0;list-style:none;}
+  .icebreaker-list li{border-left:3px solid var(--brand);background:var(--brand-soft);
+    padding:10px 14px;border-radius:0 8px 8px 0;margin:8px 0;font-size:13px;color:#1f2937;}
+  .icebreaker-list li strong{color:var(--brand);}
+
+  .value-score-card{display:flex;gap:28px;align-items:center;flex-wrap:wrap;}
+  .value-score-gauge{flex-shrink:0;width:150px;height:150px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;position:relative;}
+  .value-score-gauge .score-num{font-size:34px;font-weight:600;line-height:1;}
+  .value-score-gauge .score-total{font-size:12px;color:var(--sub);margin-top:4px;}
+  .value-score-gauge .score-inner{width:118px;height:118px;border-radius:50%;background:var(--card);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;}
+  .value-score-body{flex:1;min-width:260px;}
+  .value-score-tier{display:inline-block;padding:4px 14px;border-radius:999px;font-size:13px;
+    font-weight:500;margin-bottom:8px;}
+  .value-score-summary{font-size:14px;color:var(--ink);margin:6px 0 12px;font-weight:500;}
+  .weight-table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:10px;}
+  .weight-table th,.weight-table td{border:1px solid var(--line);padding:6px 9px;text-align:left;}
+  .weight-table th{background:var(--bg);color:var(--sub);font-weight:500;}
+  .weight-table td.dim-score{text-align:center;font-weight:600;}
+  .methodology-note{font-size:11.5px;color:var(--sub);background:var(--bg);border-radius:8px;
+    padding:8px 12px;margin-top:12px;line-height:1.55;}
+
+  .final-verdict{background:var(--brand,#1f4e79);color:#fff;border-radius:10px;padding:16px 20px;
+    margin-top:16px;font-size:14px;font-weight:500;}
+  .final-verdict .label{font-size:11.5px;opacity:.75;margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px;}
+
+  .section-divider{text-align:center;margin:24px 0 12px;color:var(--sub);font-size:12.5px;
+    display:flex;align-items:center;gap:12px;}
+  .section-divider::before,.section-divider::after{content:"";flex:1;height:1px;background:var(--line);}
+
+  .disclaimer{background:var(--brand-soft);border:1px solid var(--line);border-radius:8px;
+    padding:12px 16px;font-size:12px;color:var(--sub);margin-bottom:20px;}
+  .disclaimer strong{color:var(--brand);}
+
+  .sources-list{font-size:12px;color:var(--sub);padding-left:20px;}
+  .sources-list li{margin:4px 0;word-break:break-all;}
+
+  footer.report-footer{text-align:center;font-size:12px;color:var(--sub);margin-top:32px;
+    padding-top:20px;border-top:1px solid var(--line);}
+
+  @media print{
+    body{background:#fff;}
+    .card{break-inside:avoid;box-shadow:none;}
+    header.report-header{background:var(--brand)!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    .final-verdict{background:var(--brand)!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    .risk-status-light{print-color-adjust:exact;-webkit-print-color-adjust:exact;}
+  }
+
+  /* 风险等级状态灯 */
+  .risk-status-light{display:flex;align-items:center;gap:10px;position:absolute;top:14px;right:24px;font-size:20px;font-weight:800;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.3);}
+  .risk-dot{width:18px;height:18px;border-radius:50%;box-shadow:0 0 8px currentColor,0 0 16px currentColor;flex-shrink:0;}
+  .risk-dot.green{background:#22c55e;color:#22c55e;}
+  .risk-dot.blue{background:#3b82f6;color:#3b82f6;}
+  .risk-dot.orange{background:#f59e0b;color:#f59e0b;}
+  .risk-dot.red{background:#ef4444;color:#ef4444;}
+
+  /* 风险等级圆环颜色 */
+  .gauge-green{--gauge:#22c55e;--text:#15803d;}
+  .gauge-blue{--gauge:#3b82f6;--text:#1e40af;}
+  .gauge-orange{--gauge:#f59e0b;--text:#92400e;}
+  .gauge-red{--gauge:#ef4444;--text:#991b1b;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ========== 报告头部 ========== -->
+  <header class="report-header" style="position:relative;">
+    <div class="risk-status-light">
+      <span class="risk-dot {{RISK_DOT_COLOR}}"></span>
+      <span>{{RISK_STATUS_TEXT}}</span>
+    </div>
+    <h1>{{COMPANY_NAME}} · 买家背调作战地图</h1>
+    <div class="subtitle">9章深度背调 · 从"了解买家"到"促成合作"的完整决策链</div>
+    <div class="meta">
+      <span>📅 调查日期：{{INVESTIGATION_DATE}}</span>
+      <span>👤 联系人：{{CONTACT_NAME}}（{{CONTACT_TITLE}}）</span>
+      <span>📧 联系邮箱：{{CONTACT_EMAIL}}</span>
+      <span>🌍 国家/地区：{{COUNTRY}}</span>
+      <span>🔗 官方网站：{{COMPANY_WEBSITE}}</span>
+      <span>💼 商机来源：{{OPPORTUNITY_SOURCE}}</span>
+    </div>
+  </header>
+
+  <!-- ========== 数据完整度声明 ========== -->
+  <div class="disclaimer">
+    <strong>数据完整度声明：</strong>{{DATA_COMPLETENESS_STATEMENT}}
+  </div>
+
+  <!-- ========== 综合评分总览（置顶显示） ========== -->
+  <div class="card" style="border:2px solid {{VALUE_SCORE_BORDER_COLOR}};">
+    <h2><span class="num" style="background:{{VALUE_SCORE_BORDER_COLOR}};">★</span>综合评分总览 <span class="biz-q">跟不跟？怎么跟？</span></h2>
+    <div class="value-score-card">
+      <div class="value-score-gauge" style="background:conic-gradient({{VALUE_SCORE_GAUGE_COLOR}} 0% {{VALUE_SCORE_PERCENT}}%, var(--line) {{VALUE_SCORE_PERCENT}}% 100%);">
+        <div class="score-inner">
+          <div class="score-num" style="color:{{VALUE_SCORE_TEXT_COLOR}};">{{VALUE_SCORE_TOTAL}}</div>
+          <div class="score-total">/ 10分</div>
+        </div>
+      </div>
+      <div class="value-score-body">
+        <span class="value-score-tier badge {{VALUE_SCORE_TIER_BADGE_CLASS}}">{{VALUE_SCORE_TIER}}</span>
+        <p class="value-score-summary">{{VALUE_SCORE_ONE_LINER}}</p>
+        <table class="weight-table">
+          <thead><tr><th>评分维度</th><th>权重</th><th>档位</th><th>触发条件命中</th><th>得分</th><th>依据章节</th></tr></thead>
+          <tbody>
+            {{VALUE_SCORE_TABLE_ROWS}}
+            <tr><td><strong>合计</strong></td><td>10.0</td><td>—</td><td>—</td><td class="dim-score"><strong>{{VALUE_SCORE_TOTAL}} / 10</strong></td><td>—</td></tr>
+          </tbody>
+        </table>
+        <div class="methodology-note">
+          <strong>评分方法论：</strong>六维度加权打分，严格对照 SKILL 内嵌评分锚点表执行。
+          <strong>分层：</strong>8.0-10=P1优先跟进；6.0-7.9=P2常规跟进；4.0-5.9=P3谨慎跟进；&lt;4.0=P4注意风险。
+          任一维度命中"红线"，强制标注"需人工复核"。
+        </div>
+      </div>
+    </div>
+    <div class="final-verdict">
+      <div class="label">综合决策建议</div>
+      {{FINAL_VERDICT}}
+    </div>
+  </div>
+
+  <div class="section-divider">以下为 9 章详细调查依据</div>
+
+  <!-- ========== 第一章 · 买家身份档案 ========== -->
+  <div class="card">
+    <h2><span class="num">一</span>买家身份档案 <span class="biz-q">这个买家是谁？可不可信？</span></h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:22%;">核查项目</th>
+          <th style="width:30%;">核查渠道 / 证据来源</th>
+          <th style="width:48%;">调查结果 / 现状描述</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{SECTION_1_TABLE_ROWS}}
+      </tbody>
+    </table>
+    <div class="warn-note"><strong>综合判断：</strong>{{SECTION_1_JUDGMENT}}</div>
+  </div>
+
+  <!-- ========== 第二章 · 买家实力画像 ========== -->
+  <div class="card">
+    <h2><span class="num">二</span>买家实力画像 <span class="biz-q">能买多少？年采购量估算？</span></h2>
+    <div class="data-cards">
+      <!-- 卡片顺序与标题严禁修改。value 与 src 由 Agent 填写。查不到统一填「数据暂缺」。 -->
+      <div class="data-card">
+        <div class="label">员工数</div>
+        <div class="value">{{SEC2_CARD1_VALUE}}</div>
+        <div class="src">{{SEC2_CARD1_SRC}}</div>
+      </div>
+      <div class="data-card">
+        <div class="label">估算年营收</div>
+        <div class="value">{{SEC2_CARD2_VALUE}}</div>
+        <div class="src">{{SEC2_CARD2_SRC}}</div>
+      </div>
+      <div class="data-card">
+        <div class="label">估算年采购额</div>
+        <div class="value">{{SEC2_CARD3_VALUE}}</div>
+        <div class="src">{{SEC2_CARD3_SRC}}</div>
+      </div>
+      <div class="data-card">
+        <div class="label">主要采购来源国</div>
+        <div class="value">{{SEC2_CARD4_VALUE}}</div>
+        <div class="src">{{SEC2_CARD4_SRC}}</div>
+      </div>
+    </div>
+    <h3>采购能力估算表</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>品类</th>
+          <th>估算年采购量</th>
+          <th>数据来源</th>
+          <th>置信度</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{SECTION_2_PURCHASE_TABLE}}
+      </tbody>
+    </table>
+    <div class="info-note"><strong>实力评估结论：</strong>{{SECTION_2_JUDGMENT}}</div>
+  </div>
+
+  <!-- ========== 第三章 · 关键决策人地图 ========== -->
+  <div class="card">
+    <h2><span class="num">三</span>关键决策人地图 <span class="biz-q">谁说了算？如何打动他？</span></h2>
+    <h3>关键决策人卡片</h3>
+    <div class="decision-cards">
+      {{SECTION_3_DECISION_CARDS}}
+    </div>
+    <h3>影响力矩阵表</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>决策人</th>
+          <th>决策影响力</th>
+          <th>关注点</th>
+          <th>建议打动策略</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{SECTION_3_INFLUENCE_TABLE}}
+      </tbody>
+    </table>
+    <p class="source">来源：{{SECTION_3_SOURCES}}</p>
+  </div>
+
+  <!-- ========== 第四章 · 财务与付款风控 ========== -->
+  <div class="card">
+    <h2><span class="num">四</span>财务与付款风控 <span class="biz-q">付款安不安全？该用什么条款？</span></h2>
+    <h3>风险信号表</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>风险项</th>
+          <th>现状</th>
+          <th>风险等级</th>
+          <th>数据来源</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{SECTION_4_RISK_TABLE}}
+      </tbody>
+    </table>
+    <h3>付款方案建议表</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>订单金额区间</th>
+          <th>建议付款方式</th>
+          <th>风控前置措施</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{SECTION_4_PAYMENT_TABLE}}
+      </tbody>
+    </table>
+    <div class="warn-note"><strong>付款风控结论：</strong>{{SECTION_4_JUDGMENT}}</div>
+  </div>
+
+  <!-- ========== 第五章 · 行业需求信号 ========== -->
+  <div class="card">
+    <h2><span class="num">五</span>行业需求信号 <span class="biz-q">他所在的行业现在缺什么？我们能补什么？</span></h2>
+    <h3>市场概况数据</h3>
+    <div class="data-cards">
+      <!-- 卡片顺序与标题严禁修改。 -->
+      <div class="data-card">
+        <div class="label">目标行业市场规模</div>
+        <div class="value">{{SEC5_CARD1_VALUE}}</div>
+        <div class="src">{{SEC5_CARD1_SRC}}</div>
+      </div>
+      <div class="data-card">
+        <div class="label">行业年增长率</div>
+        <div class="value">{{SEC5_CARD2_VALUE}}</div>
+        <div class="src">{{SEC5_CARD2_SRC}}</div>
+      </div>
+      <div class="data-card">
+        <div class="label">中国占该品类进口</div>
+        <div class="value">{{SEC5_CARD3_VALUE}}</div>
+        <div class="src">{{SEC5_CARD3_SRC}}</div>
+      </div>
+      <div class="data-card">
+        <div class="label">本地货币汇率走势</div>
+        <div class="value">{{SEC5_CARD4_VALUE}}</div>
+        <div class="src">{{SEC5_CARD4_SRC}}</div>
+      </div>
+    </div>
+    <h3>需求-供给对照表</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>该行业需求痛点</th>
+          <th>我方能提供的对应能力</th>
+          <th>转化成谈判筹码的话术</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{SECTION_5_MATCH_TABLE}}
+      </tbody>
+    </table>
+    <h3>政策风险提示</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>政策变化</th>
+          <th>影响</th>
+          <th>来源</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{SECTION_5_POLICY_TABLE}}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ========== 第六章 · 竞争对手情报 ========== -->
+  <div class="card">
+    <h2><span class="num">六</span>竞争对手情报 <span class="biz-q">谁在跟他做生意？我们凭什么赢？</span></h2>
+    <h3>竞品对标表</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>竞品名</th>
+          <th>国家</th>
+          <th>主打品类</th>
+          <th>价格区间</th>
+          <th>交期</th>
+          <th>优势</th>
+          <th>弱点</th>
+          <th>我方拿单策略</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{SECTION_6_COMPETITOR_TABLE}}
+      </tbody>
+    </table>
+    <div class="info-note"><strong>差异化优势总结：</strong>{{SECTION_6_ADVANTAGE_SUMMARY}}</div>
+  </div>
+
+  <!-- ========== 第七章 · 线上足迹与活跃度 ========== -->
+  <div class="card">
+    <h2><span class="num">七</span>线上足迹与活跃度 <span class="biz-q">他线上活跃吗？营销投入几何？</span></h2>
+    <div class="data-cards">
+      <!-- 8 张卡片顺序、标题严禁修改。查不到统一填「数据暂缺」，禁止「未查到 / 无 / 极低 / 极少 / 接近零」等变体。 -->
+      <div class="data-card">
+        <div class="label">SimilarWeb 月访问量</div>
+        <div class="value">{{SEC7_CARD1_VALUE}}</div>
+        <div class="src">{{SEC7_CARD1_SRC}}</div>
+      </div>
+      <div class="data-card">
+        <div class="label">SimilarWeb 访客来源国</div>
+        <div class="value">{{SEC7_CARD2_VALUE}}</div>
+        <div class="src">{{SEC7_CARD2_SRC}}</div>
+      </div>
+      <div class="data-card">
+        <div class="label">Google Trends 品牌热度</div>
+        <div class="value">{{SEC7_CARD3_VALUE}}</div>
+        <div class="src">{{SEC7_CARD3_SRC}}</div>
+      </div>
+      <div class="data-card">
+        <div class="label">Meta Ad Library 广告</div>
+        <div class="value">{{SEC7_CARD4_VALUE}}</div>
+        <div class="src">{{SEC7_CARD4_SRC}}</div>
+      </div>
+      <div class="data-card">
+        <div class="label">LinkedIn 公司页</div>
+        <div class="value">{{SEC7_CARD5_VALUE}}</div>
+        <div class="src">{{SEC7_CARD5_SRC}}</div>
+      </div>
+      <div class="data-card">
+        <div class="label">Facebook / Instagram 主页</div>
+        <div class="value">{{SEC7_CARD6_VALUE}}</div>
+        <div class="src">{{SEC7_CARD6_SRC}}</div>
+      </div>
+      <div class="data-card">
+        <div class="label">YouTube 频道</div>
+        <div class="value">{{SEC7_CARD7_VALUE}}</div>
+        <div class="src">{{SEC7_CARD7_SRC}}</div>
+      </div>
+      <div class="data-card">
+        <div class="label">官网更新频率（Wayback）</div>
+        <div class="value">{{SEC7_CARD8_VALUE}}</div>
+        <div class="src">{{SEC7_CARD8_SRC}}</div>
+      </div>
+    </div>
+    <div class="info-note"><strong>活跃度综合评估：</strong><span class="badge {{SECTION_7_ACTIVITY_BADGE}}">{{SECTION_7_ACTIVITY_LEVEL}}</span>&nbsp;&nbsp;{{SECTION_7_ACTIVITY_JUDGMENT}}</div>
+  </div>
+
+  <!-- ========== 第八章 · 机会点与切入路径 ========== -->
+  <div class="card">
+    <h2><span class="num">八</span>机会点与切入路径 <span class="biz-q">有什么具体的成交机会？</span></h2>
+    <h3>机会点评分表</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>机会点</th>
+          <th>匹配度</th>
+          <th>可行性</th>
+          <th>优先级</th>
+          <th>具体切入动作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{SECTION_8_OPPORTUNITY_TABLE}}
+      </tbody>
+    </table>
+    <h3>3 个破冰话题（基于真实发现）</h3>
+    <ul class="icebreaker-list">
+      {{SECTION_8_ICEBREAKERS}}
+    </ul>
+    <div class="info-note"><strong>首次切入策略：</strong>{{SECTION_8_APPROACH_STRATEGY}}</div>
+  </div>
+
+  <!-- ========== 第九章 · 成交作战计划 ========== -->
+  <div class="card">
+    <h2><span class="num">九</span>成交作战计划 <span class="biz-q">下一步怎么打？7天/30天/90天路径</span></h2>
+    <h3>时间线行动表</h3>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:12%;">时间节点</th>
+          <th style="width:32%;">具体动作</th>
+          <th style="width:12%;">负责人</th>
+          <th style="width:22%;">成功标准</th>
+          <th style="width:22%;">依赖前置条件</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{SECTION_9_ACTION_TABLE}}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ========== 附：信息来源清单 ========== -->
+  <div class="card">
+    <h2><span class="num">附</span>完整信息来源清单</h2>
+    <ol class="sources-list">
+      {{FULL_SOURCE_LIST}}
+    </ol>
+  </div>
+
+  <footer class="report-footer">
+    本报告基于公开合法渠道信息生成，仅作为业务决策参考，不构成法律或财务意见。<br>
+    生成人：通用国际集团 · Accio Work 账号：1760185715_971001
+  </footer>
+
+</div>
+</body>
+</html>
