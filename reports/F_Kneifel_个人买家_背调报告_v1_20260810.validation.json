@@ -1,0 +1,393 @@
+﻿{
+  "file": "D:\\AGICO-Customer-Inquiry-Research\\reports\\F_Kneifel_个人买家_背调报告_v1_20260810.html",
+  "size_bytes": 36950,
+  "checks": {
+    "placeholder_residue": [],
+    "header_fields": {
+      "missing": [],
+      "empty": []
+    },
+    "chapters": {
+      "missing_chapters": [],
+      "order_ok": true,
+      "found_order": [
+        "一",
+        "二",
+        "三",
+        "四",
+        "五",
+        "六",
+        "七",
+        "八",
+        "九"
+      ],
+      "name_mismatch": []
+    },
+    "duplicate_score_section": false,
+    "table_rows": {
+      "一": {
+        "table_rows": 12,
+        "data_cards": 0,
+        "decision_cards": 0,
+        "effective": 12,
+        "min_required": 10,
+        "passed": true
+      },
+      "二": {
+        "table_rows": 8,
+        "data_cards": 4,
+        "decision_cards": 0,
+        "effective": 12,
+        "min_required": 3,
+        "passed": true
+      },
+      "三": {
+        "table_rows": 7,
+        "data_cards": 0,
+        "decision_cards": 2,
+        "effective": 9,
+        "min_required": 2,
+        "passed": true
+      },
+      "四": {
+        "table_rows": 12,
+        "data_cards": 0,
+        "decision_cards": 0,
+        "effective": 12,
+        "min_required": 6,
+        "passed": true
+      },
+      "五": {
+        "table_rows": 8,
+        "data_cards": 4,
+        "decision_cards": 0,
+        "effective": 12,
+        "min_required": 3,
+        "passed": true
+      },
+      "六": {
+        "table_rows": 3,
+        "data_cards": 0,
+        "decision_cards": 0,
+        "effective": 3,
+        "min_required": 3,
+        "passed": true
+      },
+      "七": {
+        "table_rows": 0,
+        "data_cards": 8,
+        "decision_cards": 0,
+        "effective": 8,
+        "min_required": 4,
+        "passed": true
+      },
+      "八": {
+        "table_rows": 6,
+        "data_cards": 0,
+        "decision_cards": 0,
+        "effective": 6,
+        "min_required": 3,
+        "passed": true
+      },
+      "九": {
+        "table_rows": 10,
+        "data_cards": 0,
+        "decision_cards": 0,
+        "effective": 10,
+        "min_required": 9,
+        "passed": true
+      }
+    },
+    "unknown_ratio": {
+      "一": {
+        "total_cells": 36,
+        "unknown_cells": 7,
+        "ratio": 0.194,
+        "soft_warn": false,
+        "hard_fail": false
+      },
+      "二": {
+        "total_cells": 32,
+        "unknown_cells": 4,
+        "ratio": 0.125,
+        "soft_warn": false,
+        "hard_fail": false
+      },
+      "三": {
+        "total_cells": 28,
+        "unknown_cells": 1,
+        "ratio": 0.036,
+        "soft_warn": false,
+        "hard_fail": false
+      },
+      "四": {
+        "total_cells": 45,
+        "unknown_cells": 4,
+        "ratio": 0.089,
+        "soft_warn": false,
+        "hard_fail": false
+      },
+      "五": {
+        "total_cells": 24,
+        "unknown_cells": 0,
+        "ratio": 0.0,
+        "soft_warn": false,
+        "hard_fail": false
+      },
+      "六": {
+        "total_cells": 24,
+        "unknown_cells": 3,
+        "ratio": 0.125,
+        "soft_warn": false,
+        "hard_fail": false
+      },
+      "八": {
+        "total_cells": 30,
+        "unknown_cells": 0,
+        "ratio": 0.0,
+        "soft_warn": false,
+        "hard_fail": false
+      },
+      "九": {
+        "total_cells": 50,
+        "unknown_cells": 0,
+        "ratio": 0.0,
+        "soft_warn": false,
+        "hard_fail": false
+      }
+    },
+    "score_arithmetic": {
+      "displayed": 4.0,
+      "calculated": 4.0,
+      "dim_scores": [
+        0.5,
+        1.2,
+        0.3,
+        0.3,
+        0.9,
+        0.8
+      ],
+      "diff": 0.0,
+      "passed": true
+    },
+    "source_coverage": {
+      "一": {
+        "url_count": 5,
+        "has_source_keyword": true,
+        "passed": true
+      },
+      "二": {
+        "url_count": 0,
+        "has_source_keyword": true,
+        "passed": true
+      },
+      "三": {
+        "url_count": 0,
+        "has_source_keyword": true,
+        "passed": true
+      },
+      "四": {
+        "url_count": 6,
+        "has_source_keyword": true,
+        "passed": true
+      },
+      "五": {
+        "url_count": 3,
+        "has_source_keyword": true,
+        "passed": true
+      },
+      "六": {
+        "url_count": 3,
+        "has_source_keyword": true,
+        "passed": true
+      },
+      "七": {
+        "url_count": 0,
+        "has_source_keyword": true,
+        "passed": true
+      },
+      "八": {
+        "url_count": 2,
+        "has_source_keyword": false,
+        "passed": true
+      },
+      "九": {
+        "url_count": 17,
+        "has_source_keyword": true,
+        "passed": true
+      }
+    },
+    "data_cards": {
+      "二": {
+        "expected_count": 4,
+        "actual_count": 4,
+        "count_ok": true,
+        "found_titles": [
+          "员工数",
+          "估算年营收",
+          "估算年采购额",
+          "主要采购来源国"
+        ],
+        "required_titles": [
+          "员工数",
+          "估算年营收",
+          "估算年采购额",
+          "主要采购来源国"
+        ],
+        "missing_titles": [],
+        "extra_titles": [],
+        "forbidden_variants": [],
+        "passed": true
+      },
+      "五": {
+        "expected_count": 4,
+        "actual_count": 4,
+        "count_ok": true,
+        "found_titles": [
+          "目标行业市场规模",
+          "行业年增长率",
+          "中国占该品类进口",
+          "本地货币汇率走势"
+        ],
+        "required_titles": [
+          "目标行业市场规模",
+          "行业年增长率",
+          "中国占该品类进口",
+          "本地货币汇率走势"
+        ],
+        "missing_titles": [],
+        "extra_titles": [],
+        "forbidden_variants": [],
+        "passed": true
+      },
+      "七": {
+        "expected_count": 8,
+        "actual_count": 8,
+        "count_ok": true,
+        "found_titles": [
+          "SimilarWeb 月访问量",
+          "SimilarWeb 访客来源国",
+          "Google Trends 品牌热度",
+          "Meta Ad Library 广告",
+          "LinkedIn 公司页",
+          "Facebook / Instagram 主页",
+          "YouTube 频道",
+          "官网更新频率（Wayback）"
+        ],
+        "required_titles": [
+          "SimilarWeb 月访问量",
+          "SimilarWeb 访客来源国",
+          "Google Trends 品牌热度",
+          "Meta Ad Library 广告",
+          "LinkedIn 公司页",
+          "Facebook / Instagram 主页",
+          "YouTube 频道",
+          "官网更新频率（Wayback）"
+        ],
+        "missing_titles": [],
+        "extra_titles": [],
+        "forbidden_variants": [],
+        "passed": true
+      }
+    },
+    "activity_level": {
+      "found_level": "极低",
+      "passed": true
+    },
+    "css_integrity": {
+      "found_classes": [
+        "background",
+        "badge",
+        "badge-extreme",
+        "badge-high",
+        "badge-low",
+        "badge-mid",
+        "biz-q",
+        "card",
+        "compliance-row-warn",
+        "data-card",
+        "data-cards",
+        "decision-card",
+        "decision-cards",
+        "dim-score",
+        "disclaimer",
+        "final-verdict",
+        "icebreaker-list",
+        "info-note",
+        "label",
+        "meta",
+        "methodology-note",
+        "name",
+        "num",
+        "orange",
+        "report-footer",
+        "report-header",
+        "risk-dot",
+        "risk-status-light",
+        "role",
+        "score-inner",
+        "score-num",
+        "score-total",
+        "section-divider",
+        "source",
+        "sources-list",
+        "src",
+        "subtitle",
+        "title",
+        "value",
+        "value-score-body",
+        "value-score-card",
+        "value-score-gauge",
+        "value-score-summary",
+        "value-score-tier",
+        "warn-note",
+        "weight-table",
+        "wrap"
+      ],
+      "unknown_classes": [],
+      "passed": true
+    },
+    "forbidden_labels": {
+      "actual_labels": [
+        "Facebook / Instagram 主页",
+        "Google Trends 品牌热度",
+        "LinkedIn 公司页",
+        "Meta Ad Library 广告",
+        "SimilarWeb 月访问量",
+        "SimilarWeb 访客来源国",
+        "YouTube 频道",
+        "➜ 建议动作",
+        "中国占该品类进口",
+        "主要采购来源国",
+        "估算年营收",
+        "估算年采购额",
+        "员工数",
+        "官网更新频率（Wayback）",
+        "本地货币汇率走势",
+        "目标行业市场规模",
+        "行业年增长率"
+      ],
+      "suspicious": [],
+      "passed": true
+    },
+    "dim5_five_step_evidence": {
+      "required_steps": [
+        "Step 1",
+        "Step 2",
+        "Step 3",
+        "Step 4",
+        "Step 5"
+      ],
+      "missing_steps": [],
+      "passed": true
+    },
+    "compliance_row_style": {
+      "found_class": "compliance-row-warn",
+      "passed": true
+    }
+  },
+  "hard_failures": [],
+  "soft_warnings": [],
+  "passed": true,
+  "level": "pass"
+}
