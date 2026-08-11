@@ -33,3 +33,33 @@ venv/
 
 # === Node ===
 node_modules/
+
+# === Runtime data (not part of skill) ===
+*.db
+run_log.md
+backups/
+dist/
+reports/
+research_cache/
+backlogs/
+ChatGPT-Chrome-extension.crx
+
+# === Test output reports (not part of skill) ===
+*_背调报告_*.html
+*_Bing_背调报告_*.html
+Dalmia_Bharat_*.html
+Adrian_Page_*.html
+Alain_Labrecque_*.html
+Castor_Inc_*.html
+Illumino_Immigration_*.html
+Pandiyan_*.html
+Schneider_Harold_*.html
+
+# === Reference materials / working files ===
+agent-backup/
+docs/
+skill_跨境电商买家深度背调_v3.6.0/
+*.zip
+*合并版*.md
+*含制裁名单筛查*.md
+*长内容安全写入策略*.md

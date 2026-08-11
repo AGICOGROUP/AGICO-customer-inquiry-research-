@@ -92,7 +92,8 @@ ALLOWED_CSS_CLASSES = {
     "weight-table", "dim-score", "methodology-note", "final-verdict",
     "section-divider", "sources-list", "report-footer",
     "compliance-row-pass", "compliance-row-warn", "compliance-row-fail",
-    "subtitle",
+    "subtitle", "risk-status-light", "risk-dot", "green", "blue", "orange",
+    "red",
 }
 
 # ============ 校验函数 ============
@@ -109,7 +110,7 @@ def check_placeholder_residue(html):
 def check_header_fields(html):
     """检查报告头部6字段是否非空"""
     # 提取 header 区域
-    header_match = re.search(r'<header class="report-header">(.*?)</header>', html, re.DOTALL)
+    header_match = re.search(r'<header class="report-header"[^>]*>(.*?)</header>', html, re.DOTALL)
     if not header_match:
         return {"missing": ["整个 header 区域缺失"], "empty": []}
     header = header_match.group(1)
