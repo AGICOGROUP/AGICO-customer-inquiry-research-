@@ -94,7 +94,11 @@ ALLOWED_CSS_CLASSES = {
     "compliance-row-pass", "compliance-row-warn", "compliance-row-fail",
     "subtitle", "risk-status-light", "risk-dot", "green", "blue", "orange", "red",
     "gauge-green", "gauge-blue", "gauge-orange", "gauge-red",
+    "key-summary-card", "key-summary-grid", "key-summary-item", "key-summary-icon",
+    "key-summary-label", "key-summary-value", "risk-status-text",
 }
+
+REQUIRED_SUMMARY_LABELS = ["客户类型", "核心需求", "采购参数", "身份核验", "付款建议", "下一动作"]
 
 # ============ 校验函数 ============
 
@@ -155,6 +159,43 @@ def check_no_duplicate_score_section(html):
     # 顶部卡片会有"综合评分总览"，但底部不应该有"综合评分与决策"独立章节
     count = html.count("综合评分与决策")
     return count > 0
+
+
+def check_key_summary(html):
+    """H15 - 固定六格摘要与纯文字客户分级。"""
+    item_count = len(re.findall(r'\bdata-summary-item(?:\s*=|\s|>)', html))
+    labels = [
+        re.sub(r'<[^>]+>', '', value).strip()
+        for value in re.findall(r'<div class="key-summary-label">(.*?)</div>', html, re.DOTALL)
+    ]
+    values = [
+        re.sub(r'<[^>]+>', '', value).strip()
+        for value in re.findall(r'<div class="key-summary-value">(.*?)</div>', html, re.DOTALL)
+    ]
+    empty_values = [index + 1 for index, value in enumerate(values) if not value]
+    summary_pos = html.find("关键信息摘要")
+    score_pos = html.find("综合评分总览")
+    forbidden_visuals = [token for token in ["risk-dot", "risk-status-pill"] if token in html]
+    return {
+        "expected_count": 6,
+        "actual_count": item_count,
+        "expected_labels": REQUIRED_SUMMARY_LABELS,
+        "found_labels": labels,
+        "values": values,
+        "empty_values": empty_values,
+        "position_ok": 0 <= summary_pos < score_pos,
+        "text_status_present": 'class="risk-status-text"' in html,
+        "forbidden_visuals": forbidden_visuals,
+        "passed": (
+            item_count == 6
+            and labels == REQUIRED_SUMMARY_LABELS
+            and len(values) == 6
+            and not empty_values
+            and 0 <= summary_pos < score_pos
+            and 'class="risk-status-text"' in html
+            and not forbidden_visuals
+        ),
+    }
 
 def split_cards(html):
     """按章节号切分 card 内容。用 <span class="num">X</span> 作为章节起点标记，
@@ -493,6 +534,7 @@ def run_validation(html_path):
     result["checks"]["forbidden_labels"] = check_forbidden_labels(html)
     result["checks"]["dim5_five_step_evidence"] = check_dim5_five_step_evidence(html)
     result["checks"]["compliance_row_style"] = check_compliance_row_style(html)
+    result["checks"]["key_summary"] = check_key_summary(html)
 
     # ============ 硬失败判定 ============
     hard_failures = []
@@ -648,6 +690,19 @@ def run_validation(html_path):
         hard_failures.append({
             "code": "H14",
             "msg": f"第一章合规与制裁筛查行未使用高亮 CSS 类。允许: {cr.get('allowed', [])}"
+        })
+
+    # H15: 固定六格摘要或纯文字客户分级不合规
+    ks = result["checks"]["key_summary"]
+    if not ks["passed"]:
+        hard_failures.append({
+            "code": "H15",
+            "msg": (
+                "关键信息摘要结构不合规: "
+                f"数量={ks['actual_count']}/6, 标题={ks['found_labels']}, "
+                f"空值={ks['empty_values']}, 位置正确={ks['position_ok']}, "
+                f"纯文字分级={ks['text_status_present']}, 禁用视觉={ks['forbidden_visuals']}"
+            ),
         })
 
     result["hard_failures"] = hard_failures

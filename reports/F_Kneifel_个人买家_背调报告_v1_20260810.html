@@ -23,7 +23,7 @@
   .wrap{max-width:1000px;margin:0 auto;padding:32px 24px 80px;}
 
   header.report-header{background:var(--brand,#1f4e79);color:#fff;border-radius:12px;padding:28px 32px;margin-bottom:16px;}
-  header.report-header h1{margin:0 0 6px;font-size:22px;font-weight:600;}
+  header.report-header h1{margin:0 0 6px;font-size:22px;font-weight:600;padding-right:310px;}
   header.report-header .subtitle{font-size:13px;opacity:.85;margin-bottom:14px;}
   header.report-header .meta{font-size:13px;opacity:.94;display:grid;
     grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 20px;}
@@ -94,22 +94,21 @@
   .value-score-tier{display:inline-block;padding:4px 14px;border-radius:999px;font-size:13px;
     font-weight:500;margin-bottom:8px;}
   .value-score-summary{font-size:14px;color:var(--ink);margin:6px 0 12px;font-weight:500;}
-  #executive-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0 14px;}
-  [data-executive-item]{display:grid;grid-template-columns:30px 1fr;gap:8px;align-items:start;
-    min-height:82px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;}
-  [data-executive-item] > span{display:flex;align-items:center;justify-content:center;width:30px;height:30px;
-    border-radius:9px;font-size:17px;background:var(--brand-soft);}
-  [data-executive-item] small{display:block;font-size:10.5px;font-weight:700;letter-spacing:.5px;color:var(--sub);margin-bottom:3px;}
-  [data-executive-item] strong{display:block;font-size:12.5px;line-height:1.45;color:var(--ink);font-weight:650;}
-  [data-signal="opportunity"]{border-top:3px solid #3b82f6;background:#f8fbff;}
-  [data-signal="risk"]{border-top:3px solid #f59e0b;background:#fffbf3;}
-  [data-signal="action"]{border-top:3px solid #22c55e;background:#f7fcf9;}
   .weight-table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:10px;}
   .weight-table th,.weight-table td{border:1px solid var(--line);padding:6px 9px;text-align:left;}
   .weight-table th{background:var(--bg);color:var(--sub);font-weight:500;}
   .weight-table td.dim-score{text-align:center;font-weight:600;}
   .methodology-note{font-size:11.5px;color:var(--sub);background:var(--bg);border-radius:8px;
     padding:8px 12px;margin-top:12px;line-height:1.55;}
+
+  .key-summary-card{padding:20px 24px;}
+  .key-summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px;}
+  .key-summary-item{display:flex;align-items:flex-start;gap:10px;min-height:88px;padding:14px;
+    border:1px solid var(--line);border-radius:10px;background:var(--bg);}
+  .key-summary-icon{display:flex;align-items:center;justify-content:center;flex:0 0 34px;width:34px;height:34px;
+    border-radius:9px;background:var(--brand-soft);font-size:17px;line-height:1;}
+  .key-summary-label{font-size:11.5px;color:var(--sub);font-weight:600;margin-bottom:4px;}
+  .key-summary-value{font-size:13.5px;color:var(--ink);font-weight:600;line-height:1.45;}
 
   .final-verdict{background:var(--brand,#1f4e79);color:#fff;border-radius:10px;padding:16px 20px;
     margin-top:16px;font-size:14px;font-weight:500;}
@@ -134,33 +133,26 @@
     .card{break-inside:avoid;box-shadow:none;}
     header.report-header{background:var(--brand)!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
     .final-verdict{background:var(--brand)!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
-    .risk-status-light{print-color-adjust:exact;-webkit-print-color-adjust:exact;}
-    [data-executive-item]{print-color-adjust:exact;-webkit-print-color-adjust:exact;}
+    .risk-status-text{print-color-adjust:exact;-webkit-print-color-adjust:exact;}
   }
 
-  /* 风险等级状态灯 */
-  header.report-header h1{padding-right:390px;}
-  .risk-status-light{display:flex;align-items:center;gap:12px;position:absolute;top:24px;right:32px;
-    font-size:22px;line-height:1;font-weight:800;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.3);}
-  #risk-status-pill{padding:9px 15px;border-radius:999px;background:rgba(255,255,255,.13);
-    border:1px solid rgba(255,255,255,.3);box-shadow:0 6px 18px rgba(0,0,0,.16);backdrop-filter:blur(3px);}
-  .risk-dot{width:24px;height:24px;border-radius:50%;box-shadow:0 0 10px currentColor,0 0 20px currentColor;flex-shrink:0;}
-  .risk-dot.green{background:#22c55e;color:#22c55e;}
-  .risk-dot.blue{background:#3b82f6;color:#3b82f6;}
-  .risk-dot.orange{background:#f59e0b;color:#f59e0b;}
-  .risk-dot.red{background:#ef4444;color:#ef4444;}
-
-  @media (max-width:760px){
-    header.report-header h1{padding-right:0;}
-    #risk-status-pill{position:static;display:inline-flex;margin-bottom:12px;}
-    #executive-strip{grid-template-columns:1fr;}
-  }
+  /* 客户等级：仅彩色文字，不使用状态灯或胶囊 */
+  .risk-status-text{position:absolute;top:27px;right:32px;font-size:20px;font-weight:800;line-height:1.3;}
 
   /* 风险等级圆环颜色 */
   .gauge-green{--gauge:#22c55e;--text:#15803d;}
   .gauge-blue{--gauge:#3b82f6;--text:#1e40af;}
   .gauge-orange{--gauge:#f59e0b;--text:#92400e;}
   .gauge-red{--gauge:#ef4444;--text:#991b1b;}
+
+  @media(max-width:760px){
+    .wrap{padding:18px 12px 48px;}
+    header.report-header{padding:22px 20px;}
+    header.report-header h1{padding-right:0;}
+    .risk-status-text{position:static;display:block;margin-bottom:10px;font-size:18px;}
+    .key-summary-grid{grid-template-columns:1fr;}
+    table{display:block;max-width:100%;overflow-x:auto;}
+  }
 </style>
 </head>
 <body>
@@ -168,10 +160,7 @@
 
   <!-- ========== 报告头部 ========== -->
   <header class="report-header" style="position:relative;">
-    <div id="risk-status-pill" class="risk-status-light">
-      <span class="risk-dot orange"></span>
-      <span>P3 · 谨慎跟进｜身份待核验</span>
-    </div>
+    <div class="risk-status-text" style="color:#f59e0b;">P3 · 谨慎跟进｜身份待核验</div>
     <h1>F Kneifel（个人买家｜公司待核实） · 买家背调作战地图</h1>
     <div class="subtitle">9章深度背调 · 从"了解买家"到"促成合作"的完整决策链</div>
     <div class="meta">
@@ -189,6 +178,19 @@
     <strong>数据完整度声明：</strong>本报告基于用户提供的姓名、Gmail、国家、用途和我方来源页完成。买方公司、注册地址、职位、预算、产能、付款主体及买方官网均数据暂缺，因此按“个人买家线索”保守评级。公开名单筛查只是初筛，不构成法律或信用结论。
   </div>
 
+  <!-- ========== 关键信息摘要（固定 3×2，不得增删或调序） ========== -->
+  <div class="card key-summary-card">
+    <h2><span class="num">◆</span>关键信息摘要 <span class="biz-q">30 秒掌握客户关键信息</span></h2>
+    <div class="key-summary-grid">
+      <div class="key-summary-item" data-summary-item=""><div class="key-summary-icon">👤</div><div><div class="key-summary-label">客户类型</div><div class="key-summary-value">个人买家｜公司主体待核实</div></div></div>
+      <div class="key-summary-item" data-summary-item=""><div class="key-summary-icon">🎯</div><div><div class="key-summary-label">核心需求</div><div class="key-summary-value">家禽与马匹用小型饲料颗粒机</div></div></div>
+      <div class="key-summary-item" data-summary-item=""><div class="key-summary-icon">📦</div><div><div class="key-summary-label">采购参数</div><div class="key-summary-value">产能、电制、颗粒直径数据暂缺</div></div></div>
+      <div class="key-summary-item" data-summary-item=""><div class="key-summary-icon">🔎</div><div><div class="key-summary-label">身份核验</div><div class="key-summary-value">仅姓名与 Gmail，企业身份待核验</div></div></div>
+      <div class="key-summary-item" data-summary-item=""><div class="key-summary-icon">💳</div><div><div class="key-summary-label">付款建议</div><div class="key-summary-value">首单预付，不提供开放账期</div></div></div>
+      <div class="key-summary-item" data-summary-item=""><div class="key-summary-icon">➜</div><div><div class="key-summary-label">下一动作</div><div class="key-summary-value">补齐 KYC 与六项技术参数后报价</div></div></div>
+    </div>
+  </div>
+
   <!-- ========== 综合评分总览（置顶显示） ========== -->
   <div class="card" style="border:2px solid #f59e0b;">
     <h2><span class="num" style="background:#f59e0b;">★</span>综合评分总览 <span class="biz-q">跟不跟？怎么跟？</span></h2>
@@ -202,11 +204,6 @@
       <div class="value-score-body">
         <span class="value-score-tier badge badge-mid">P3 · 谨慎跟进</span>
         <p class="value-score-summary">需求与产品直接匹配，但买方企业身份、规模、付款能力和决策权均不可验证；先补齐 KYC 与技术参数，再给正式报价。</p>
-        <div id="executive-strip">
-          <div data-executive-item data-signal="opportunity"><span>🎯</span><div><small>关键机会</small><strong>家禽与马匹用途和小型颗粒机直接匹配</strong></div></div>
-          <div data-executive-item data-signal="risk"><span>⚠️</span><div><small>核心风险</small><strong>企业主体、付款能力和决策权待核验</strong></div></div>
-          <div data-executive-item data-signal="action"><span>➜</span><div><small>下一动作</small><strong>先补 KYC 与六项技术参数，再给两档报价</strong></div></div>
-        </div>
         <table class="weight-table">
           <thead><tr><th>评分维度</th><th>权重</th><th>档位</th><th>触发条件命中</th><th>得分</th><th>依据章节</th></tr></thead>
           <tbody>
@@ -227,7 +224,7 @@
       </div>
     </div>
     <div class="final-verdict">
-      <div class="label">➜ 建议动作</div>
+      <div class="label">综合决策建议</div>
       可跟进但不得直接授信或承诺账期。首要目标不是压价成交，而是用技术问答确认真实场景，并取得公司/农场名称、地址、电话和付款主体。若身份与付款路径一致，可进入两档报价；若拒绝提供基本身份或要求第三方付款，应暂停。
     </div>
   </div>

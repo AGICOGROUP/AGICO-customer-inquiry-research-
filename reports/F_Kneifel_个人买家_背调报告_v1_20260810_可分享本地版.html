@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<!-- 自包含本地分享版：背景图已内嵌，无需同目录附件 -->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>买家背调作战地图 · F Kneifel（个人买家｜公司待核实）</title>
+<style>
+  :root{
+    --ink:#1f2937; --sub:#6b7280; --line:#e5e7eb; --bg:#f7f8fa; --card:#ffffff;
+    --brand:#1f4e79; --brand-soft:#eaf1f8;
+    --risk-low-bg:#eaf7ef; --risk-low-border:#4c9a6a; --risk-low-text:#276b45;
+    --risk-mid-bg:#fdf5e6; --risk-mid-border:#c98a2b; --risk-mid-text:#8a5c14;
+    --risk-high-bg:#fdecec; --risk-high-border:#c0524a; --risk-high-text:#8f342c;
+    --risk-extreme-bg:#f3e8f7; --risk-extreme-border:#8e4fa8; --risk-extreme-text:#5f2d73;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;padding:0;background:var(--bg,#f7f8fa);color:var(--ink,#1f2937);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    line-height:1.65;}
+  body::before{content:"";position:fixed;inset:-80%;z-index:-1;opacity:0.15;
+    background-image:url('data:image/png;base64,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');
+    background-repeat:repeat;background-size:auto;transform:rotate(45deg);}
+  .wrap{max-width:1000px;margin:0 auto;padding:32px 24px 80px;}
+
+  header.report-header{background:var(--brand,#1f4e79);color:#fff;border-radius:12px;padding:28px 32px;margin-bottom:16px;}
+  header.report-header h1{margin:0 0 6px;font-size:22px;font-weight:600;padding-right:310px;}
+  header.report-header .subtitle{font-size:13px;opacity:.85;margin-bottom:14px;}
+  header.report-header .meta{font-size:13px;opacity:.94;display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 20px;}
+  header.report-header .meta span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+  /* 合规红线专用高亮：三种状态 */
+  tr.compliance-row-pass td{background:linear-gradient(90deg, var(--risk-low-bg) 0%, transparent 100%);}
+  tr.compliance-row-pass td:first-child{border-left:4px solid var(--risk-low-border);font-weight:600;color:var(--risk-low-text);}
+  tr.compliance-row-warn td{background:linear-gradient(90deg, var(--risk-mid-bg) 0%, transparent 100%);}
+  tr.compliance-row-warn td:first-child{border-left:4px solid var(--risk-mid-border);font-weight:600;color:var(--risk-mid-text);}
+  tr.compliance-row-fail td{background:linear-gradient(90deg, var(--risk-high-bg) 0%, transparent 100%);}
+  tr.compliance-row-fail td:first-child{border-left:4px solid var(--risk-high-border);font-weight:600;color:var(--risk-high-text);}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:24px 28px;margin-bottom:20px;}
+  .card h2{font-size:16px;margin:0 0 6px;color:var(--brand);display:flex;align-items:center;gap:10px;}
+  .card h2 .num{display:inline-flex;align-items:center;justify-content:center;
+    min-width:34px;height:28px;padding:0 10px;border-radius:14px;background:var(--brand,#1f4e79);
+    color:#fff;font-size:13px;font-weight:600;}
+  .card h2 .biz-q{font-size:12.5px;color:var(--sub);font-weight:400;margin-left:6px;}
+  .card h3{font-size:13.5px;margin:16px 0 8px;color:var(--ink);}
+  .card p{font-size:13.5px;margin:6px 0;}
+  .source{font-size:12px;color:var(--sub);margin-top:8px;}
+
+  table{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0;}
+  table th,table td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top;color:#1f2937;}
+  table th{background:var(--bg);font-weight:500;color:var(--sub);}
+
+  .badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:500;
+    border:1px solid transparent;}
+  .badge-low{background:var(--risk-low-bg);border-color:var(--risk-low-border);color:var(--risk-low-text);}
+  .badge-mid{background:var(--risk-mid-bg);border-color:var(--risk-mid-border);color:var(--risk-mid-text);}
+  .badge-high{background:var(--risk-high-bg);border-color:var(--risk-high-border);color:var(--risk-high-text);}
+  .badge-extreme{background:var(--risk-extreme-bg);border-color:var(--risk-extreme-border);color:var(--risk-extreme-text);}
+  .badge-neutral{background:var(--bg);border-color:var(--line);color:var(--sub);}
+
+  .warn-note{background:var(--risk-mid-bg);border:1px solid var(--risk-mid-border);border-radius:8px;
+    padding:10px 14px;font-size:13px;color:var(--risk-mid-text);margin:10px 0;}
+  .info-note{background:var(--brand-soft);border:1px solid var(--line);border-radius:8px;
+    padding:10px 14px;font-size:13px;color:var(--brand);margin:10px 0;}
+
+  .data-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:14px 0;}
+  .data-card{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--bg);}
+  .data-card .label{font-size:11.5px;color:var(--sub);margin-bottom:4px;}
+  .data-card .value{font-size:18px;font-weight:600;color:var(--brand);margin-bottom:6px;}
+  .data-card .src{font-size:11px;color:var(--sub);word-break:break-all;}
+
+  .decision-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin:14px 0;}
+  .decision-card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--bg);}
+  .decision-card .role{font-size:11px;color:var(--sub);text-transform:uppercase;letter-spacing:.5px;}
+  .decision-card .name{font-size:16px;font-weight:600;color:var(--ink);margin:4px 0;}
+  .decision-card .title{font-size:12.5px;color:var(--sub);margin-bottom:8px;}
+  .decision-card .background{font-size:12.5px;color:var(--ink);}
+
+  .icebreaker-list{margin:8px 0;padding-left:0;list-style:none;}
+  .icebreaker-list li{border-left:3px solid var(--brand);background:var(--brand-soft);
+    padding:10px 14px;border-radius:0 8px 8px 0;margin:8px 0;font-size:13px;color:#1f2937;}
+  .icebreaker-list li strong{color:var(--brand);}
+
+  .value-score-card{display:flex;gap:28px;align-items:center;flex-wrap:wrap;}
+  .value-score-gauge{flex-shrink:0;width:150px;height:150px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;position:relative;}
+  .value-score-gauge .score-num{font-size:34px;font-weight:600;line-height:1;}
+  .value-score-gauge .score-total{font-size:12px;color:var(--sub);margin-top:4px;}
+  .value-score-gauge .score-inner{width:118px;height:118px;border-radius:50%;background:var(--card);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;}
+  .value-score-body{flex:1;min-width:260px;}
+  .value-score-tier{display:inline-block;padding:4px 14px;border-radius:999px;font-size:13px;
+    font-weight:500;margin-bottom:8px;}
+  .value-score-summary{font-size:14px;color:var(--ink);margin:6px 0 12px;font-weight:500;}
+  .weight-table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:10px;}
+  .weight-table th,.weight-table td{border:1px solid var(--line);padding:6px 9px;text-align:left;}
+  .weight-table th{background:var(--bg);color:var(--sub);font-weight:500;}
+  .weight-table td.dim-score{text-align:center;font-weight:600;}
+  .methodology-note{font-size:11.5px;color:var(--sub);background:var(--bg);border-radius:8px;
+    padding:8px 12px;margin-top:12px;line-height:1.55;}
+
+  .key-summary-card{padding:20px 24px;}
+  .key-summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px;}
+  .key-summary-item{display:flex;align-items:flex-start;gap:10px;min-height:88px;padding:14px;
+    border:1px solid var(--line);border-radius:10px;background:var(--bg);}
+  .key-summary-icon{display:flex;align-items:center;justify-content:center;flex:0 0 34px;width:34px;height:34px;
+    border-radius:9px;background:var(--brand-soft);font-size:17px;line-height:1;}
+  .key-summary-label{font-size:11.5px;color:var(--sub);font-weight:600;margin-bottom:4px;}
+  .key-summary-value{font-size:13.5px;color:var(--ink);font-weight:600;line-height:1.45;}
+
+  .final-verdict{background:var(--brand,#1f4e79);color:#fff;border-radius:10px;padding:16px 20px;
+    margin-top:16px;font-size:14px;font-weight:500;}
+  .final-verdict .label{font-size:11.5px;opacity:.75;margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px;}
+
+  .section-divider{text-align:center;margin:24px 0 12px;color:var(--sub);font-size:12.5px;
+    display:flex;align-items:center;gap:12px;}
+  .section-divider::before,.section-divider::after{content:"";flex:1;height:1px;background:var(--line);}
+
+  .disclaimer{background:var(--brand-soft);border:1px solid var(--line);border-radius:8px;
+    padding:12px 16px;font-size:12px;color:var(--sub);margin-bottom:20px;}
+  .disclaimer strong{color:var(--brand);}
+
+  .sources-list{font-size:12px;color:var(--sub);padding-left:20px;}
+  .sources-list li{margin:4px 0;word-break:break-all;}
+
+  footer.report-footer{text-align:center;font-size:12px;color:var(--sub);margin-top:32px;
+    padding-top:20px;border-top:1px solid var(--line);}
+
+  @media print{
+    body{background:#fff;}
+    .card{break-inside:avoid;box-shadow:none;}
+    header.report-header{background:var(--brand)!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    .final-verdict{background:var(--brand)!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    .risk-status-text{print-color-adjust:exact;-webkit-print-color-adjust:exact;}
+  }
+
+  /* 客户等级：仅彩色文字，不使用状态灯或胶囊 */
+  .risk-status-text{position:absolute;top:27px;right:32px;font-size:20px;font-weight:800;line-height:1.3;}
+
+  /* 风险等级圆环颜色 */
+  .gauge-green{--gauge:#22c55e;--text:#15803d;}
+  .gauge-blue{--gauge:#3b82f6;--text:#1e40af;}
+  .gauge-orange{--gauge:#f59e0b;--text:#92400e;}
+  .gauge-red{--gauge:#ef4444;--text:#991b1b;}
+
+  @media(max-width:760px){
+    .wrap{padding:18px 12px 48px;}
+    header.report-header{padding:22px 20px;}
+    header.report-header h1{padding-right:0;}
+    .risk-status-text{position:static;display:block;margin-bottom:10px;font-size:18px;}
+    .key-summary-grid{grid-template-columns:1fr;}
+    table{display:block;max-width:100%;overflow-x:auto;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ========== 报告头部 ========== -->
+  <header class="report-header" style="position:relative;">
+    <div class="risk-status-text" style="color:#f59e0b;">P3 · 谨慎跟进｜身份待核验</div>
+    <h1>F Kneifel（个人买家｜公司待核实） · 买家背调作战地图</h1>
+    <div class="subtitle">9章深度背调 · 从"了解买家"到"促成合作"的完整决策链</div>
+    <div class="meta">
+      <span>📅 调查日期：2026-08-10</span>
+      <span>👤 联系人：F Kneifel（数据暂缺（身份/职位待核实））</span>
+      <span>📧 联系邮箱：rickibri@gmail.com</span>
+      <span>🌍 国家/地区：加拿大</span>
+      <span>🔗 官方网站：数据暂缺（From 为我方获客页面，不是买方官网）</span>
+      <span>💼 商机来源：用户提供-直接录入（来源页：feedpelletplants.com/small-feed-pellet-machine.html）</span>
+    </div>
+  </header>
+
+  <!-- ========== 数据完整度声明 ========== -->
+  <div class="disclaimer">
+    <strong>数据完整度声明：</strong>本报告基于用户提供的姓名、Gmail、国家、用途和我方来源页完成。买方公司、注册地址、职位、预算、产能、付款主体及买方官网均数据暂缺，因此按“个人买家线索”保守评级。公开名单筛查只是初筛，不构成法律或信用结论。
+  </div>
+
+  <!-- ========== 关键信息摘要（固定 3×2，不得增删或调序） ========== -->
+  <div class="card key-summary-card">
+    <h2><span class="num">◆</span>关键信息摘要 <span class="biz-q">30 秒掌握客户关键信息</span></h2>
+    <div class="key-summary-grid">
+      <div class="key-summary-item" data-summary-item=""><div class="key-summary-icon">👤</div><div><div class="key-summary-label">客户类型</div><div class="key-summary-value">个人买家｜公司主体待核实</div></div></div>
+      <div class="key-summary-item" data-summary-item=""><div class="key-summary-icon">🎯</div><div><div class="key-summary-label">核心需求</div><div class="key-summary-value">家禽与马匹用小型饲料颗粒机</div></div></div>
+      <div class="key-summary-item" data-summary-item=""><div class="key-summary-icon">📦</div><div><div class="key-summary-label">采购参数</div><div class="key-summary-value">产能、电制、颗粒直径数据暂缺</div></div></div>
+      <div class="key-summary-item" data-summary-item=""><div class="key-summary-icon">🔎</div><div><div class="key-summary-label">身份核验</div><div class="key-summary-value">仅姓名与 Gmail，企业身份待核验</div></div></div>
+      <div class="key-summary-item" data-summary-item=""><div class="key-summary-icon">💳</div><div><div class="key-summary-label">付款建议</div><div class="key-summary-value">首单预付，不提供开放账期</div></div></div>
+      <div class="key-summary-item" data-summary-item=""><div class="key-summary-icon">➜</div><div><div class="key-summary-label">下一动作</div><div class="key-summary-value">补齐 KYC 与六项技术参数后报价</div></div></div>
+    </div>
+  </div>
+
+  <!-- ========== 综合评分总览（置顶显示） ========== -->
+  <div class="card" style="border:2px solid #f59e0b;">
+    <h2><span class="num" style="background:#f59e0b;">★</span>综合评分总览 <span class="biz-q">跟不跟？怎么跟？</span></h2>
+    <div class="value-score-card">
+      <div class="value-score-gauge" style="background:conic-gradient(#f59e0b 0% 40%, var(--line) 40% 100%);">
+        <div class="score-inner">
+          <div class="score-num" style="color:#92400e;">4.0</div>
+          <div class="score-total">/ 10分</div>
+        </div>
+      </div>
+      <div class="value-score-body">
+        <span class="value-score-tier badge badge-mid">P3 · 谨慎跟进</span>
+        <p class="value-score-summary">需求与产品直接匹配，但买方企业身份、规模、付款能力和决策权均不可验证；先补齐 KYC 与技术参数，再给正式报价。</p>
+        <table class="weight-table">
+          <thead><tr><th>评分维度</th><th>权重</th><th>档位</th><th>触发条件命中</th><th>得分</th><th>依据章节</th></tr></thead>
+          <tbody>
+            <tr><td>买家真实性 / 企业实力</td><td>2.5</td><td><span class="badge badge-high" data-score-grade="E">E</span></td><td>仅姓名与个人 Gmail；企业主体、注册记录、买方官网均缺失</td><td class="dim-score">0.50</td><td>第一、二章</td></tr>
+<tr><td>需求意向 / 紧迫性</td><td>2.0</td><td><span class="badge badge-mid" data-score-grade="C">C</span></td><td>明确要购入 pellet maker，并说明家禽与马匹用途；规格、数量、交期、预算未说明</td><td class="dim-score">1.20</td><td>第二、五章</td></tr>
+<tr><td>综合风险（反向）</td><td>1.5</td><td><span class="badge badge-high" data-score-grade="E">E</span></td><td>加拿大宏观环境可控，但买方企业实体和经营规模无法验证；按最差子项取档</td><td class="dim-score">0.30</td><td>第一、四章</td></tr>
+<tr><td>付款风险（反向）</td><td>1.5</td><td><span class="badge badge-high" data-score-grade="E">E</span></td><td>个人邮箱；无公开财务、信用、贸易或历史成交证据</td><td class="dim-score">0.30</td><td>第四章</td></tr>
+<tr><td>决策集中度</td><td>1.5</td><td><span class="badge badge-mid" data-score-grade="C">C</span></td><td>职位和授权均缺失；按 R2 信息缺失规则取 C 档默认值</td><td class="dim-score">0.90</td><td>第三章</td></tr>
+<tr><td>机会匹配度</td><td>1.0</td><td><span class="badge badge-low" data-score-grade="B">B</span></td><td>询盘产品与我方小型饲料颗粒机直接匹配，但需确认禽料/马料配方与产能边界</td><td class="dim-score">0.80</td><td>第五、八章</td></tr>
+            <tr><td><strong>合计</strong></td><td>10.0</td><td>—</td><td>—</td><td class="dim-score"><strong>4.0 / 10</strong></td><td>—</td></tr>
+          </tbody>
+        </table>
+        <div class="methodology-note">
+          <strong>评分方法论：</strong>六维度加权打分，严格对照 SKILL 内嵌评分锚点表执行。
+          <strong>分层：</strong>8.0-10=P1优先跟进；6.0-7.9=P2常规跟进；4.0-5.9=P3谨慎跟进；&lt;4.0=P4注意风险。
+          任一维度命中"红线"，强制标注"需人工复核"。
+        </div>
+      </div>
+    </div>
+    <div class="final-verdict">
+      <div class="label">综合决策建议</div>
+      可跟进但不得直接授信或承诺账期。首要目标不是压价成交，而是用技术问答确认真实场景，并取得公司/农场名称、地址、电话和付款主体。若身份与付款路径一致，可进入两档报价；若拒绝提供基本身份或要求第三方付款，应暂停。
+    </div>
+  </div>
+
+  <div class="section-divider">以下为 9 章详细调查依据</div>
+
+  <!-- ========== 第一章 · 买家身份档案 ========== -->
+  <div class="card">
+    <h2><span class="num">一</span>买家身份档案 <span class="biz-q">这个买家是谁？可不可信？</span></h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:22%;">核查项目</th>
+          <th style="width:30%;">核查渠道 / 证据来源</th>
+          <th style="width:48%;">调查结果 / 现状描述</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>买方主体名称</td><td>用户原始询盘</td><td>F Kneifel；当前按个人买家线索建档，不把 From 链接当作买方官网。</td></tr>
+<tr><td>联系邮箱</td><td>用户原始询盘；邮箱域名核验</td><td>rickibri@gmail.com；Gmail 为公共邮箱，无法提供企业域名归属证据。</td></tr>
+<tr><td>公司法定名称</td><td>加拿大联邦/省级工商检索前置条件核对</td><td>数据暂缺；未提供公司名或注册省份，无法进行唯一实体检索。</td></tr>
+<tr><td>公司注册号与状态</td><td>Corporations Canada：https://ised-isde.canada.ca/site/corporations-canada/en</td><td>数据暂缺；缺少法定实体名，不能可靠关联注册记录。</td></tr>
+<tr><td>买方官方网站/域名</td><td>用户原始询盘字段核对</td><td>数据暂缺；From=https://www.feedpelletplants.com/small-feed-pellet-machine.html 为我方获客页面，不是买方网站。</td></tr>
+<tr><td>联系人职位</td><td>用户原始询盘；公开身份检索</td><td>数据暂缺；询盘未给出职位，公开结果也没有可唯一归属的职业资料。</td></tr>
+<tr><td>注册地址/经营地址</td><td>加拿大企业注册与公开目录核验前置条件</td><td>数据暂缺；姓名首字母不足以唯一定位地址。</td></tr>
+<tr><td>所有人/最终受益人</td><td>公司主体与注册文件前置条件核对</td><td>数据暂缺；不得从个人邮箱或措辞推断所有权。</td></tr>
+<tr><td>成立年份与经营历史</td><td>公司主体、官网历史、Wayback 前置条件核对</td><td>数据暂缺；缺少买方公司和域名。</td></tr>
+<tr><td>公开邮箱/姓名足迹</td><td>Google 精确查询：https://www.google.com/search?q=%22rickibri%40gmail.com%22；姓名查询：https://www.google.com/search?q=%22F+Kneifel%22+Canada</td><td>精确邮箱未出现可核验商业结果；姓名结果存在多个异国或不同行业同姓实体，均不能归属于本线索。</td></tr>
+<tr><td>询盘与产品一致性</td><td>原始询盘；我方产品页：https://www.feedpelletplants.com/small-feed-pellet-machine.html</td><td>一致：页面机型适用于 chicken、horse 等，功率 4–30 kW、产能 90–1000 kg/h；但买方实际产能和电制待确认。</td></tr>
+<tr class="compliance-row-warn"><td>合规与制裁筛查</td><td>美国 CSL、OFAC SDN/Non-SDN、联合国清单、加拿大自主制裁名单机器可读文件（2026-08-10 下载直查）</td><td>公开名单未发现 F Kneifel / Kneifel / rickibri@gmail.com 的匹配。仅为公开筛查结果，不代表法律意义上的合规通过；签约前仍需法定全名、地址、出生日期或公司号复核。</td></tr>
+      </tbody>
+    </table>
+    <div class="warn-note"><strong>综合判断：</strong>询盘用途真实且与产品页一致，但买方主体目前只能识别到个人姓名和 Gmail。公开制裁名单未发现匹配不等于身份已验证。当前真实性/企业实力按 E 档，必须先补齐法定主体和地址。</div>
+  </div>
+
+  <!-- ========== 第二章 · 买家实力画像 ========== -->
+  <div class="card">
+    <h2><span class="num">二</span>买家实力画像 <span class="biz-q">能买多少？年采购量估算？</span></h2>
+    <div class="data-cards">
+      <!-- 卡片顺序与标题严禁修改。value 与 src 由 Agent 填写。查不到统一填「数据暂缺」。 -->
+      <div class="data-card">
+        <div class="label">员工数</div>
+        <div class="value">数据暂缺</div>
+        <div class="src">公司/农场主体未提供</div>
+      </div>
+      <div class="data-card">
+        <div class="label">估算年营收</div>
+        <div class="value">数据暂缺</div>
+        <div class="src">无公开财务或可唯一归属实体</div>
+      </div>
+      <div class="data-card">
+        <div class="label">估算年采购额</div>
+        <div class="value">数据暂缺</div>
+        <div class="src">无历史采购、预算或产能信息</div>
+      </div>
+      <div class="data-card">
+        <div class="label">主要采购来源国</div>
+        <div class="value">数据暂缺</div>
+        <div class="src">无买方进口主体；国家层面主要来源不等于该买方来源</div>
+      </div>
+    </div>
+    <h3>采购能力估算表</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>品类</th>
+          <th>估算年采购量</th>
+          <th>数据来源</th>
+          <th>置信度</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>购买主体/经营性质</td><td>个人自用、小农场或商业饲料业务尚未确认</td><td>用户原始询盘</td><td>低</td></tr>
+<tr><td>目标动物</td><td>家禽 + 马匹</td><td>用户原始询盘原文</td><td>高</td></tr>
+<tr><td>主机数量</td><td>初始按 1 台进行需求澄清，不作为已确认数量</td><td>询盘使用单数 a pellet maker；销售假设</td><td>中</td></tr>
+<tr><td>所需产能</td><td>数据暂缺；需确认每小时或每日饲喂量</td><td>首轮必须提问</td><td>低</td></tr>
+<tr><td>原料与配方</td><td>数据暂缺；需分别确认禽料谷物配方与马料草粉/苜蓿比例</td><td>首轮必须提问</td><td>低</td></tr>
+<tr><td>电力条件</td><td>数据暂缺；加拿大常见 60 Hz，具体电压/相数和现场容量需买方确认</td><td>不可仅凭国家推断现场电制</td><td>低</td></tr>
+<tr><td>配套设备</td><td>粉碎、混合、筛分/冷却是否需要取决于原料形态和成品要求</td><td>我方产品工艺与需求逻辑</td><td>中</td></tr>
+<tr><td>预算/采购时间</td><td>数据暂缺；需确认预算、目的港/邮编和期望投产日期</td><td>首轮必须提问</td><td>低</td></tr>
+      </tbody>
+    </table>
+    <div class="info-note"><strong>实力评估结论：</strong>只能确认其希望购买一台用于家禽和马匹的颗粒机，无法证明是自用农场、经销或商业饲料生产。先按单台小型设备线索处理，不做年采购量和营收推断。</div>
+  </div>
+
+  <!-- ========== 第三章 · 关键决策人地图 ========== -->
+  <div class="card">
+    <h2><span class="num">三</span>关键决策人地图 <span class="biz-q">谁说了算？如何打动他？</span></h2>
+    <h3>关键决策人卡片</h3>
+    <div class="decision-cards">
+      <div class="decision-card"><div class="role">已知联系人</div><div class="name">F Kneifel</div><div class="title">职位与授权：数据暂缺</div><div class="background">直接提交购买意向，是当前唯一沟通入口；不能据此认定其为 Owner 或最终决策人。</div></div>
+<div class="decision-card"><div class="role">待识别角色</div><div class="name">技术/运营审批人</div><div class="title">农场运营、电工或设备使用负责人</div><div class="background">需确认原料、配方、产能、60 Hz 电源、设备认证与安装条件；姓名和职位数据暂缺。</div></div>
+    </div>
+    <h3>影响力矩阵表</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>决策人</th>
+          <th>决策影响力</th>
+          <th>关注点</th>
+          <th>建议打动策略</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>[Step 1] 职位取值优先级</td><td>职位数据暂缺</td><td>询盘签名仅有 F Kneifel，无 title/company</td><td>首封邮件直接询问其角色、农场/业务名称及是否由本人批准设备采购。</td></tr>
+<tr><td>[Step 2] 决策链层级客观量化</td><td>无法量化；按缺失信息处理</td><td>没有 Owner/Director/Manager 等关键词，也无公司组织信息</td><td>先识别经济决策人、技术使用人、付款主体三类角色。</td></tr>
+<tr><td>[Step 3] 一票降档</td><td>命中：身份与授权均不可核验</td><td>个人 Gmail + 无公司/职位/地址</td><td>维度五不得高于 C；大额报价前取得付款主体资料。</td></tr>
+<tr><td>[Step 4] 一票升档</td><td>未命中</td><td>“Want to purchase”表示需求，不等同 Owner/采购授权证明</td><td>若对方补充 Owner/Director 身份并由企业邮箱或注册文件佐证，再复评。</td></tr>
+<tr><td>[Step 5] 证据链标注</td><td>C 档默认值</td><td>原始询盘 + 精确邮箱/姓名检索；R2 信息缺失规则</td><td>记录所有补证，避免把同姓骑手、医生或目录条目张冠李戴。</td></tr>
+<tr><td>F Kneifel</td><td>当前唯一高影响沟通人；实际权限未知</td><td>选型、价格、交期、用途适配</td><td>用 6 个技术问题换取完整需求，不先给无条件底价。</td></tr>
+<tr><td>技术/运营审批人（待确认）</td><td>对电制、安全与使用效果有潜在否决权</td><td>60 Hz、电压/相数、CSA/cUL/cETL、原料含水率、颗粒直径</td><td>提供选型表、视频、布置尺寸和合规边界；要求其书面确认现场条件。</td></tr>
+      </tbody>
+    </table>
+    <p class="source">来源：用户原始询盘；Google 精确邮箱/姓名检索；R2 信息缺失规则。相似姓名结果未用于身份归属。</p>
+  </div>
+
+  <!-- ========== 第四章 · 财务与付款风控 ========== -->
+  <div class="card">
+    <h2><span class="num">四</span>财务与付款风控 <span class="biz-q">付款安不安全？该用什么条款？</span></h2>
+    <h3>风险信号表</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>风险项</th>
+          <th>现状</th>
+          <th>风险等级</th>
+          <th>数据来源</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>国家/转移风险</td><td>加拿大市场制度与支付基础设施成熟；本案主要风险不在国家而在买方身份不完整</td><td>低</td><td>EDC 风险方法：https://www.edc.ca/en/article/prepare-emerging-market-risks.html</td></tr>
+<tr><td>制裁/出口管制</td><td>四组权威机器可读名单公开筛查未发现匹配；身份字段不足，仍需复核</td><td>中</td><td>https://www.trade.gov/consolidated-screening-list；https://ofac.treasury.gov/sanctions-list-service；https://main.un.org/securitycouncil/en/content/un-sc-consolidated-list；加拿大名单</td></tr>
+<tr><td>企业实体真实性</td><td>公司名、注册号、地址均数据暂缺</td><td>高</td><td>用户原始询盘；Corporations Canada</td></tr>
+<tr><td>邮箱可信度</td><td>个人 Gmail，与企业主体无法绑定</td><td>高</td><td>rickibri@gmail.com 域名属性</td></tr>
+<tr><td>财务透明度</td><td>营收、资产、征信、银行或贸易参考均数据暂缺</td><td>高</td><td>缺少法定主体，无法启动信用报告</td></tr>
+<tr><td>历史采购/海关记录</td><td>数据暂缺；个人姓名不足以可靠查询进口主体</td><td>高</td><td>WITS 只能支持国家市场，不支持该买方身份</td></tr>
+<tr><td>付款欺诈/变更</td><td>尚无付款指令；需防范第三方付款、临时改账户、超额付款退款等</td><td>中</td><td>标准出口收款控制</td></tr>
+<tr><td>产品合规与现场安全</td><td>加拿大电气设备通常需认可认证标志；当前机型认证范围数据暂缺</td><td>高</td><td>Health Canada：https://www.canada.ca/en/health-canada/topics/consumer-product-safety-education/online-shopping/electrical-products.html</td></tr>
+<tr><td>配方与成品责任</td><td>禽料和马料对原料、营养与颗粒尺寸要求不同；设备适用不等于配方合规</td><td>中</td><td>CFIA：https://inspection.canada.ca/en/animal-health/livestock-feeds/labelling-and-standards</td></tr>
+      </tbody>
+    </table>
+    <h3>付款方案建议表</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>订单金额区间</th>
+          <th>建议付款方式</th>
+          <th>风控前置措施</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>样机/小额订单（≤USD 10,000）</td><td>100% T/T 预付；或平台/信用卡全额到款后排产</td><td>核验付款人名称与订单主体一致；仅从我方固定账户收款；确认清关和税费承担。</td></tr>
+<tr><td>标准设备订单（USD 10,001–30,000）</td><td>建议 50% T/T 定金 + 50% 发货前付清</td><td>收到法定主体、地址、电话、采购确认书；完成视频验货/FAT；余款到账后放单。</td></tr>
+<tr><td>成套线或更高金额（>USD 30,000）</td><td>优先不可撤销即期 L/C，或 40% 定金 + 60% 发货前付清并投保</td><td>银行/征信复核、合同审查、最终用户声明、制裁复筛；不提供开放账期。</td></tr>
+      </tbody>
+    </table>
+    <div class="warn-note"><strong>付款风控结论：</strong>付款风险按 E 档：并非加拿大国家风险高，而是买方实体、财务和信用证据全部不足。首单不做 OA；付款人、合同主体和收货人需一致，任何第三方付款或改账户必须暂停复核。</div>
+  </div>
+
+  <!-- ========== 第五章 · 行业需求信号 ========== -->
+  <div class="card">
+    <h2><span class="num">五</span>行业需求信号 <span class="biz-q">他所在的行业现在缺什么？我们能补什么？</span></h2>
+    <h3>市场概况数据</h3>
+    <div class="data-cards">
+      <!-- 卡片顺序与标题严禁修改。 -->
+      <div class="data-card">
+        <div class="label">目标行业市场规模</div>
+        <div class="value">CAD 11.2B</div>
+        <div class="src">加拿大动物食品制造业 2023 制造收入；ISED/Statistics Canada</div>
+      </div>
+      <div class="data-card">
+        <div class="label">行业年增长率</div>
+        <div class="value">-2.3%</div>
+        <div class="src">2023 同比；ISED/Statistics Canada</div>
+      </div>
+      <div class="data-card">
+        <div class="label">中国占该品类进口</div>
+        <div class="value">约 0.75%</div>
+        <div class="src">2024 HS843610：中国 USD0.285M / 加拿大总进口 USD37.892M；WITS/UN Comtrade</div>
+      </div>
+      <div class="data-card">
+        <div class="label">本地货币汇率走势</div>
+        <div class="value">CAD 小幅走弱</div>
+        <div class="src">2026-07-22 至 07-28：1 USD=1.4088→1.4102 CAD；Bank of Canada</div>
+      </div>
+    </div>
+    <h3>需求-供给对照表</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>该行业需求痛点</th>
+          <th>我方能提供的对应能力</th>
+          <th>转化成谈判筹码的话术</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>同时服务家禽与马匹，配方和颗粒规格不同</td><td>小型平模机可选不同模孔；按两类饲料分别确认 2–8 mm 范围与原料配方</td><td>“We can size the die and process separately for poultry and horse feed instead of forcing one recipe onto both.”</td></tr>
+<tr><td>实际需求可能从自用小批量到商业化，产能跨度大</td><td>ZLSP B 系列 90–1000 kg/h；更高产能可转环模方案</td><td>“Your hourly feed demand is the key variable—once confirmed, we can avoid both under-sizing and unnecessary investment.”</td></tr>
+<tr><td>加拿大 60 Hz、电压/相数与现场供电需匹配</td><td>按确认电制配置电机与电控；发货前书面冻结技术参数</td><td>“Please share voltage, phase and available amperage so the machine is configured for your site.”</td></tr>
+<tr><td>加拿大电气认证与机器安全要求</td><td>报价中逐项说明认证状态、护罩、急停、说明书和可选第三方评估</td><td>“We will state the certification scope clearly before order so there is no installation surprise in Canada.”</td></tr>
+<tr><td>原料可能需要粉碎、混合及含水率控制</td><td>可提供单机或粉碎—混合—制粒的模块化组合</td><td>“Tell us whether your material is grain meal, alfalfa/hay or a premix; this determines the minimum line you actually need.”</td></tr>
+      </tbody>
+    </table>
+    <h3>政策风险提示</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>政策变化</th>
+          <th>影响</th>
+          <th>来源</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Feeds Regulations, 2024 的许可要求自 2025-12-17 起实施</td><td>若买方制造并跨省销售、出口或处理进口饲料，可能需要 CFIA 饲料许可；农场自用存在豁免情形</td><td>https://inspection.canada.ca/en/animal-health/livestock-feeds/preventive-control-plans-and-licences/licensing-guidance</td></tr>
+<tr><td>加拿大电气产品认证要求</td><td>整机或现场可能需 CSA/cUL/cETL 等认可标志/评估；必须在报价前澄清，而非默认已满足</td><td>https://www.canada.ca/en/health-canada/topics/consumer-product-safety-education/online-shopping/electrical-products.html</td></tr>
+<tr><td>HS 8436.10.00 及 2026 加拿大税则</td><td>该品类属于动物饲料制备机械；最终税率、原产地和税费由进口商/报关行按具体配置确认</td><td>https://www.cbsa-asfc.gc.ca/trade-commerce/tariff-tarif/2026/html/tblmod-eng.html</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ========== 第六章 · 竞争对手情报 ========== -->
+  <div class="card">
+    <h2><span class="num">六</span>竞争对手情报 <span class="biz-q">谁在跟他做生意？我们凭什么赢？</span></h2>
+    <h3>竞品对标表</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>竞品名</th>
+          <th>国家</th>
+          <th>主打品类</th>
+          <th>价格区间</th>
+          <th>交期</th>
+          <th>优势</th>
+          <th>弱点</th>
+          <th>我方拿单策略</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>GEMCO / 同类小型线</td><td>中国</td><td>600–1000 kg/h 小型饲料颗粒线，宣称适用于 horse/chicken 等</td><td>数据暂缺</td><td>按项目</td><td>用途覆盖直接、成套展示清晰</td><td>公开页未提供加拿大认证和本案交期/落地价</td><td>用 90–1000 kg/h 梯度、明确电制/认证边界和更细需求问诊争取信任</td></tr>
+<tr><td>Yuzhuo Machinery</td><td>中国</td><td>2.2–22 kW 平模机，60–800 kg/h，2.5–10 mm</td><td>数据暂缺</td><td>询价确认</td><td>参数范围清楚，主打小农场/家庭工坊</td><td>公开页未给本案到加拿大总成本与认证范围</td><td>给出落地配置、易损件包、视频验货和售后响应承诺</td></tr>
+<tr><td>CanaPro Grain Tech</td><td>加拿大</td><td>从小型专业饲料厂到大型商业线，含 pellet mill 与配套</td><td>数据暂缺</td><td>项目制</td><td>本地工程与加拿大项目参考强</td><td>更偏成套工程，可能高于个人/小农场预算</td><td>以紧凑、低门槛单机/模块化扩展切入，但不与本地合规服务硬碰硬</td></tr>
+      </tbody>
+    </table>
+    <div class="info-note"><strong>差异化优势总结：</strong>当前最可行差异化不是宣称绝对低价，而是把禽料/马料两类工况拆开、用 90–1000 kg/h 梯度精确选型，并在报价前透明说明加拿大电制、认证、安装与清关责任。竞品证据：https://www.gemcopelletmills.com/small-feed-pellets-line.html；https://www.yzmch.com/particle-machine/pellet-machine/small-feed-pellet-machine.html；https://canaprograin.com/feed-processing/。</div>
+  </div>
+
+  <!-- ========== 第七章 · 线上足迹与活跃度 ========== -->
+  <div class="card">
+    <h2><span class="num">七</span>线上足迹与活跃度 <span class="biz-q">他线上活跃吗？营销投入几何？</span></h2>
+    <div class="data-cards">
+      <!-- 8 张卡片顺序、标题严禁修改。查不到统一填「数据暂缺」，禁止「未查到 / 无 / 极低 / 极少 / 接近零」等变体。 -->
+      <div class="data-card">
+        <div class="label">SimilarWeb 月访问量</div>
+        <div class="value">数据暂缺</div>
+        <div class="src">买方域名未提供，无法建立 SimilarWeb 查询对象</div>
+      </div>
+      <div class="data-card">
+        <div class="label">SimilarWeb 访客来源国</div>
+        <div class="value">数据暂缺</div>
+        <div class="src">买方域名未提供，无法识别访客来源国</div>
+      </div>
+      <div class="data-card">
+        <div class="label">Google Trends 品牌热度</div>
+        <div class="value">数据暂缺</div>
+        <div class="src">买方品牌/公司名未提供，无法建立唯一 Trends 主题</div>
+      </div>
+      <div class="data-card">
+        <div class="label">Meta Ad Library 广告</div>
+        <div class="value">数据暂缺</div>
+        <div class="src">买方品牌/公司名未提供，无法唯一检索 Meta Ad Library</div>
+      </div>
+      <div class="data-card">
+        <div class="label">LinkedIn 公司页</div>
+        <div class="value">数据暂缺</div>
+        <div class="src">LinkedIn 精确姓名/加拿大检索无可唯一归属公司页</div>
+      </div>
+      <div class="data-card">
+        <div class="label">Facebook / Instagram 主页</div>
+        <div class="value">数据暂缺</div>
+        <div class="src">无买方品牌、域名或唯一社媒标识</div>
+      </div>
+      <div class="data-card">
+        <div class="label">YouTube 频道</div>
+        <div class="value">数据暂缺</div>
+        <div class="src">无买方品牌、域名或唯一频道标识</div>
+      </div>
+      <div class="data-card">
+        <div class="label">官网更新频率（Wayback）</div>
+        <div class="value">数据暂缺</div>
+        <div class="src">买方官网域名未提供，无法查询 Wayback</div>
+      </div>
+    </div>
+    <div class="info-note"><strong>活跃度综合评估：</strong><span class="badge badge-extreme">极低</span>&nbsp;&nbsp;该档位描述的是当前可核验的买方线上足迹，不是对其真实经营活跃度的断言。由于未提供公司/品牌/域名，8 项工具均缺少唯一查询对象。</div>
+  </div>
+
+  <!-- ========== 第八章 · 机会点与切入路径 ========== -->
+  <div class="card">
+    <h2><span class="num">八</span>机会点与切入路径 <span class="biz-q">有什么具体的成交机会？</span></h2>
+    <h3>机会点评分表</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>机会点</th>
+          <th>匹配度</th>
+          <th>可行性</th>
+          <th>优先级</th>
+          <th>具体切入动作</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>小型单机快速选型</td><td>高</td><td>高</td><td>P1</td><td>24–48 小时内索取日产/时产、原料、电制、颗粒直径、邮编和投产时间，输出 2 档方案。</td></tr>
+<tr><td>禽料/马料双用途模具方案</td><td>高</td><td>中</td><td>P1</td><td>分别确认禽料与马料目标直径及配方，建议独立模盘/工艺参数，避免用一个参数覆盖两种饲料。</td></tr>
+<tr><td>加拿大电制与认证澄清包</td><td>高</td><td>中</td><td>P1</td><td>报价前给出 60 Hz、电压/相数、整机认证状态、护罩/急停和现场评估责任清单。</td></tr>
+<tr><td>单机到模块化小线升级</td><td>中</td><td>高</td><td>P2</td><td>先从 pellet mill 成交；若原料为整粒/草料，再增配粉碎、混合、筛分或冷却。</td></tr>
+<tr><td>易损件与远程售后包</td><td>中</td><td>高</td><td>P2</td><td>报价含首年模盘/压辊建议、英文手册、调试视频和远程排障窗口。</td></tr>
+<tr><td>身份核验换取正式报价</td><td>高</td><td>高</td><td>P0 风控</td><td>正式 PI 前取得公司/农场名称、完整地址、电话、付款主体和最终用户确认；信息不一致则暂停。</td></tr>
+      </tbody>
+    </table>
+    <h3>3 个破冰话题（基于真实发现）</h3>
+    <ul class="icebreaker-list">
+      <li><strong>双物种切入：</strong>您提到同时给家禽和马匹使用；两类饲料的原料与颗粒直径通常不同，我们可以先把两套工况分开选型。</li>
+<li><strong>避免选大或选小：</strong>我方页面覆盖 90–1000 kg/h；只要提供每天用料量和运行小时数，就能快速锁定更经济的型号。</li>
+<li><strong>加拿大落地：</strong>在报价前先确认 60 Hz、电压/相数及当地认可的电气认证要求，可避免设备到场后出现安装障碍。</li>
+    </ul>
+    <div class="info-note"><strong>首次切入策略：</strong>先用“禽料与马料参数不同 + 加拿大电制/认证”展示专业度，再换取身份与技术信息。拿到主体、地址、产能、原料和电制后，给两档方案；否则只提供范围，不发正式 PI。产品依据：https://www.feedpelletplants.com/small-feed-pellet-machine.html；认证依据：https://www.canada.ca/en/health-canada/topics/consumer-product-safety-education/online-shopping/electrical-products.html。</div>
+  </div>
+
+  <!-- ========== 第九章 · 成交作战计划 ========== -->
+  <div class="card">
+    <h2><span class="num">九</span>成交作战计划 <span class="biz-q">下一步怎么打？7天/30天/90天路径</span></h2>
+    <h3>时间线行动表</h3>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:12%;">时间节点</th>
+          <th style="width:32%;">具体动作</th>
+          <th style="width:12%;">负责人</th>
+          <th style="width:22%;">成功标准</th>
+          <th style="width:22%;">依赖前置条件</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>7 天</td><td>发送首封资格确认邮件：索取公司/农场名、完整地址、电话、产能、原料、电制、颗粒直径、邮编、预算与交期。</td><td>销售</td><td>买方至少回复 6 个核心问题并提供可核验主体</td><td>当前邮箱可达</td></tr>
+<tr><td>7 天</td><td>根据回复制作“经济型/升级型”两档选型，明确主机、模盘、易损件、功率、产能假设与不含项。</td><td>技术销售</td><td>选型假设被买方书面确认</td><td>收到原料与产能数据</td></tr>
+<tr><td>7 天</td><td>完成身份复核：公司/农场名称、注册/地址、电话、付款主体、最终用途；用完整法定名重跑制裁名单。</td><td>风控/销售</td><td>主体一致且权威名单复筛无公开匹配</td><td>买方补齐法定身份</td></tr>
+<tr><td>7 天</td><td><strong>Subject: Pellet maker for poultry and horse feed — a few details for correct sizing</strong><br><br>Dear F Kneifel,<br><br>Thank you for your inquiry about a pellet maker for poultry and horses. Our small feed pellet machines cover approximately 90–1,000 kg/h and can be configured with different die sizes. Because poultry feed and horse feed may use different ingredients and pellet diameters, could you please confirm:<br>1) required output per hour or per day; 2) main raw materials; 3) desired pellet diameter for each animal; 4) site voltage, phase and frequency; 5) delivery postal code/city in Canada; and 6) your target purchase date.<br><br>Please also share your farm or company name. Once we have these details, we will recommend two suitable options with price, power, delivery scope and spare parts.<br><br>Best regards,<br>AGICO Sales Team</td><td>销售</td><td>发送后 3 个工作日内获得实质回复</td><td>不附无条件底价；不承诺未确认认证</td></tr>
+<tr><td>30 天</td><td>提供视频演示/远程技术会，逐项确认禽料与马料的配方、原料粒度/含水率和模孔。</td><td>技术工程师</td><td>形成双方确认的技术参数表</td><td>买方提供样品或配方信息</td></tr>
+<tr><td>30 天</td><td>提交正式报价/PI：Incoterm、目的地、包装、交期、付款节点、保修、备件、安装支持和认证状态逐条列明。</td><td>销售/单证</td><td>买方确认商务条款并提出可处理异议</td><td>技术配置冻结；运费有效</td></tr>
+<tr><td>30 天</td><td>对中高金额订单执行视频验厂/银行或贸易参考核验；仅接受同名付款主体。</td><td>风控/财务</td><td>通过 KYC；付款路径无第三方或临时改账异常</td><td>买方同意提供资料</td></tr>
+<tr><td>90 天</td><td>按合同完成 FAT/视频验货，记录空载/负载测试、产能条件、安全装置和装箱清单。</td><td>生产/质检</td><td>验收记录由买方确认，尾款到账</td><td>原料测试条件、验收标准已写入合同</td></tr>
+<tr><td>90 天</td><td>发运与清关协同：向买方/报关行提供 HS 建议、商业发票、装箱单、木包装要求与认证文件范围。</td><td>单证/物流</td><td>文件预审通过，买方明确进口商责任</td><td>目的港/地址与 Incoterm 已确认</td></tr>
+<tr><td>90 天</td><td>交付后 7/30/60 天回访，跟踪首次制粒、模盘磨合、备件消耗与扩线条件。</td><td>售后/销售</td><td>成功运行并形成可验证案例；识别粉碎/混合/冷却增购机会</td><td>买方提供运行数据和视频</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ========== 附：信息来源清单 ========== -->
+  <div class="card">
+    <h2><span class="num">附</span>完整信息来源清单</h2>
+    <ol class="sources-list">
+      <li><strong>用户原始询盘：</strong>Name: F Kneifel；Email: rickibri@gmail.com；Want to purchase a pellet maker for poultry and horses；Country: Canada</li>
+<li><strong>我方来源产品页：</strong>https://www.feedpelletplants.com/small-feed-pellet-machine.html</li>
+<li><strong>美国 Consolidated Screening List：</strong>https://www.trade.gov/consolidated-screening-list</li>
+<li><strong>OFAC Sanctions List Service：</strong>https://ofac.treasury.gov/sanctions-list-service</li>
+<li><strong>联合国安理会 Consolidated List：</strong>https://main.un.org/securitycouncil/en/content/un-sc-consolidated-list</li>
+<li><strong>加拿大 Consolidated Autonomous Sanctions List：</strong>https://www.international.gc.ca/world-monde/international_relations-relations_internationales/sanctions/consolidated-consolide.aspx/?lang=eng</li>
+<li><strong>Corporations Canada：</strong>https://ised-isde.canada.ca/site/corporations-canada/en</li>
+<li><strong>加拿大动物食品制造业统计（ISED/Statistics Canada）：</strong>https://ised-isde.canada.ca/app/ixb/cis/manufacturing-fabrication/31111</li>
+<li><strong>加拿大该行业企业数量与结构：</strong>https://ised-isde.canada.ca/app/ixb/cis/businesses-entreprises/3111</li>
+<li><strong>WITS/UN Comtrade：加拿大 HS 843610 进口（2024）：</strong>https://wits.worldbank.org/trade/comtrade/en/country/CAN/year/2024/tradeflow/Imports/partner/ALL/product/843610</li>
+<li><strong>Bank of Canada 日汇率：</strong>https://www.bankofcanada.ca/rates/exchange/daily-exchange-rates/</li>
+<li><strong>CFIA：Feeds Regulations 2024 许可指引：</strong>https://inspection.canada.ca/en/animal-health/livestock-feeds/preventive-control-plans-and-licences/licensing-guidance</li>
+<li><strong>CFIA：饲料标签与标准：</strong>https://inspection.canada.ca/en/animal-health/livestock-feeds/labelling-and-standards</li>
+<li><strong>Health Canada：电气产品认证标志：</strong>https://www.canada.ca/en/health-canada/topics/consumer-product-safety-education/online-shopping/electrical-products.html</li>
+<li><strong>CBSA：2026 加拿大海关税则：</strong>https://www.cbsa-asfc.gc.ca/trade-commerce/tariff-tarif/2026/html/tblmod-eng.html</li>
+<li><strong>GEMCO 竞品小型饲料线：</strong>https://www.gemcopelletmills.com/small-feed-pellets-line.html</li>
+<li><strong>Yuzhuo 小型饲料颗粒机：</strong>https://www.yzmch.com/particle-machine/pellet-machine/small-feed-pellet-machine.html</li>
+<li><strong>CanaPro Grain Tech 饲料加工方案：</strong>https://canaprograin.com/feed-processing/</li>
+    </ol>
+  </div>
+
+  <footer class="report-footer">
+    本报告基于公开合法渠道信息生成，仅作为业务决策参考，不构成法律或财务意见。<br>
+    生成人：通用国际集团 · Accio Work 账号：1760185715_971001
+  </footer>
+
+</div>
+</body>
+</html>
