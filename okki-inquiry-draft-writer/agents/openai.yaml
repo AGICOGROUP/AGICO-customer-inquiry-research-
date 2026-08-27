@@ -1,0 +1,4 @@
+interface:
+  display_name: "OKKI Inquiry Draft Writer"
+  short_description: "Write researched inquiry replies to OKKI drafts serially"
+  default_prompt: "Use the frozen inquiry list and approved reply bodies to create OKKI CRM drafts in strict serial order without sending."

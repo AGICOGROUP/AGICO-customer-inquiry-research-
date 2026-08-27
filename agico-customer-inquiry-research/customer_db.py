@@ -16,9 +16,40 @@
 import sqlite3
 import sys
 import os
+import re
 from datetime import datetime
 
 DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "customer_analysis.db")
+NO_COMPANY_SENTINEL = "__NO_COMPANY__"
+
+
+def parse_add_arguments(args):
+    """Parse `add` arguments without shifting fields when PowerShell drops ""."""
+    if len(args) < 5:
+        raise ValueError(
+            "缺少参数。用法: python customer_db.py add 客户名 邮箱 公司名 分析日期 报告路径 [评分] [风险标签]"
+        )
+
+    # In PowerShell, an empty positional argument can be omitted when invoking
+    # a native executable. Recognize the resulting date/path pattern and
+    # restore the missing company field before any database write occurs.
+    company_was_dropped = (
+        len(args) >= 6
+        and re.fullmatch(r"\d{4}-\d{2}-\d{2}", args[2] or "")
+        and ("/" in (args[3] or "") or "\\" in (args[3] or ""))
+    )
+    if company_was_dropped:
+        name, email, analysis_date, report_path = args[:4]
+        score = args[4] if len(args) > 4 else ""
+        risk_label = args[5] if len(args) > 5 else ""
+        return name, email, "", analysis_date, report_path, score, risk_label
+
+    name, email, company, analysis_date, report_path = args[:5]
+    if company == NO_COMPANY_SENTINEL:
+        company = ""
+    score = args[5] if len(args) > 5 else ""
+    risk_label = args[6] if len(args) > 6 else ""
+    return name, email, company, analysis_date, report_path, score, risk_label
 
 def get_conn():
     """获取数据库连接，自动建表"""
@@ -191,17 +222,11 @@ if __name__ == "__main__":
         check(name, email, company)
     
     elif cmd == "add":
-        if len(sys.argv) < 7:
-            print("缺少参数。用法: python customer_db.py add 客户名 邮箱 公司名 分析日期 报告路径 [评分] [风险标签]")
+        try:
+            add(*parse_add_arguments(sys.argv[2:]))
+        except ValueError as exc:
+            print(str(exc))
             sys.exit(1)
-        name = sys.argv[2]
-        email = sys.argv[3]
-        company = sys.argv[4]
-        date = sys.argv[5]
-        path = sys.argv[6]
-        score = sys.argv[7] if len(sys.argv) > 7 else ""
-        risk = sys.argv[8] if len(sys.argv) > 8 else ""
-        add(name, email, company, date, path, score, risk)
     
     elif cmd == "list":
         list_all()

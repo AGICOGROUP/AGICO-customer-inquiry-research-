@@ -23,7 +23,7 @@
   .wrap{max-width:1000px;margin:0 auto;padding:32px 24px 80px;}
 
   header.report-header{background:var(--brand,#1f4e79);color:#fff;border-radius:12px;padding:28px 32px;margin-bottom:16px;}
-  header.report-header h1{margin:0 0 6px;font-size:22px;font-weight:600;}
+  header.report-header h1{margin:0 0 6px;font-size:22px;font-weight:600;padding-right:310px;}
   header.report-header .subtitle{font-size:13px;opacity:.85;margin-bottom:14px;}
   header.report-header .meta{font-size:13px;opacity:.94;display:grid;
     grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 20px;}
@@ -101,6 +101,21 @@
   .methodology-note{font-size:11.5px;color:var(--sub);background:var(--bg);border-radius:8px;
     padding:8px 12px;margin-top:12px;line-height:1.55;}
 
+  .key-summary-card{padding:20px 24px;}
+  .key-summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px;}
+  .key-summary-item{display:flex;align-items:flex-start;gap:10px;min-height:88px;padding:14px;
+    border:1px solid var(--line);border-radius:10px;background:var(--bg);}
+  .key-summary-icon{display:flex;align-items:center;justify-content:center;flex:0 0 34px;width:34px;height:34px;
+    border-radius:9px;background:var(--brand-soft);font-size:17px;line-height:1;}
+  .key-summary-label{font-size:11.5px;color:var(--sub);font-weight:600;margin-bottom:4px;}
+  .key-summary-value{font-size:13.5px;color:var(--ink);font-weight:600;line-height:1.45;}
+
+  .reply-strategy-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px;}
+  .reply-strategy-item{min-height:88px;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);}
+  .reply-email-body{margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);}
+  .reply-email-body .value{white-space:pre-wrap;font-size:13.5px;line-height:1.6;}
+  .reply-draft-status{border-color:var(--risk-mid-border);background:var(--risk-mid-bg);}
+
   .final-verdict{background:var(--brand,#1f4e79);color:#fff;border-radius:10px;padding:16px 20px;
     margin-top:16px;font-size:14px;font-weight:500;}
   .final-verdict .label{font-size:11.5px;opacity:.75;margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px;}
@@ -124,22 +139,27 @@
     .card{break-inside:avoid;box-shadow:none;}
     header.report-header{background:var(--brand)!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
     .final-verdict{background:var(--brand)!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
-    .risk-status-light{print-color-adjust:exact;-webkit-print-color-adjust:exact;}
+    .risk-status-text{print-color-adjust:exact;-webkit-print-color-adjust:exact;}
   }
 
-  /* 风险等级状态灯 */
-  .risk-status-light{display:flex;align-items:center;gap:10px;position:absolute;top:14px;right:24px;font-size:20px;font-weight:800;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.3);}
-  .risk-dot{width:18px;height:18px;border-radius:50%;box-shadow:0 0 8px currentColor,0 0 16px currentColor;flex-shrink:0;}
-  .risk-dot.green{background:#22c55e;color:#22c55e;}
-  .risk-dot.blue{background:#3b82f6;color:#3b82f6;}
-  .risk-dot.orange{background:#f59e0b;color:#f59e0b;}
-  .risk-dot.red{background:#ef4444;color:#ef4444;}
+  /* 客户等级：仅彩色文字，不使用状态灯或胶囊 */
+  .risk-status-text{position:absolute;top:27px;right:32px;font-size:20px;font-weight:800;line-height:1.3;}
 
   /* 风险等级圆环颜色 */
   .gauge-green{--gauge:#22c55e;--text:#15803d;}
   .gauge-blue{--gauge:#3b82f6;--text:#1e40af;}
   .gauge-orange{--gauge:#f59e0b;--text:#92400e;}
   .gauge-red{--gauge:#ef4444;--text:#991b1b;}
+
+  @media(max-width:760px){
+    .wrap{padding:18px 12px 48px;}
+    header.report-header{padding:22px 20px;}
+    header.report-header h1{padding-right:0;}
+    .risk-status-text{position:static;display:block;margin-bottom:10px;font-size:18px;}
+    .key-summary-grid{grid-template-columns:1fr;}
+    .reply-strategy-grid{grid-template-columns:1fr;}
+    table{display:block;max-width:100%;overflow-x:auto;}
+  }
 </style>
 </head>
 <body>
@@ -147,10 +167,7 @@
 
   <!-- ========== 报告头部 ========== -->
   <header class="report-header" style="position:relative;">
-    <div class="risk-status-light">
-      <span class="risk-dot {{RISK_DOT_COLOR}}"></span>
-      <span>{{RISK_STATUS_TEXT}}</span>
-    </div>
+    <div class="risk-status-text" style="color:{{VALUE_SCORE_GAUGE_COLOR}};">{{RISK_STATUS_TEXT}}</div>
     <h1>{{COMPANY_NAME}} · 买家背调作战地图</h1>
     <div class="subtitle">9章深度背调 · 从"了解买家"到"促成合作"的完整决策链</div>
     <div class="meta">
@@ -166,6 +183,19 @@
   <!-- ========== 数据完整度声明 ========== -->
   <div class="disclaimer">
     <strong>数据完整度声明：</strong>{{DATA_COMPLETENESS_STATEMENT}}
+  </div>
+
+  <!-- ========== 关键信息摘要（固定 3×2，不得增删或调序） ========== -->
+  <div class="card key-summary-card">
+    <h2><span class="num">◆</span>关键信息摘要 <span class="biz-q">30 秒掌握客户关键信息</span></h2>
+    <div class="key-summary-grid">
+      <div class="key-summary-item" data-summary-item=""><div class="key-summary-icon">👤</div><div><div class="key-summary-label">客户类型</div><div class="key-summary-value">{{SUMMARY_BUYER_TYPE}}</div></div></div>
+      <div class="key-summary-item" data-summary-item=""><div class="key-summary-icon">🎯</div><div><div class="key-summary-label">核心需求</div><div class="key-summary-value">{{SUMMARY_CORE_DEMAND}}</div></div></div>
+      <div class="key-summary-item" data-summary-item=""><div class="key-summary-icon">📦</div><div><div class="key-summary-label">采购参数</div><div class="key-summary-value">{{SUMMARY_PURCHASE_PARAMS}}</div></div></div>
+      <div class="key-summary-item" data-summary-item=""><div class="key-summary-icon">🔎</div><div><div class="key-summary-label">身份核验</div><div class="key-summary-value">{{SUMMARY_IDENTITY_STATUS}}</div></div></div>
+      <div class="key-summary-item" data-summary-item=""><div class="key-summary-icon">💳</div><div><div class="key-summary-label">付款建议</div><div class="key-summary-value">{{SUMMARY_PAYMENT_ADVICE}}</div></div></div>
+      <div class="key-summary-item" data-summary-item=""><div class="key-summary-icon">➜</div><div><div class="key-summary-label">下一动作</div><div class="key-summary-value">{{SUMMARY_NEXT_ACTION}}</div></div></div>
+    </div>
   </div>
 
   <!-- ========== 综合评分总览（置顶显示） ========== -->
@@ -492,6 +522,21 @@
         {{SECTION_9_ACTION_TABLE}}
       </tbody>
     </table>
+  </div>
+
+  <!-- ========== 附：邮件回复策略（供业务员跟进使用） ========== -->
+  <div class="card">
+    <h2><span class="num">附</span>邮件回复策略 <span class="biz-q">结合询盘与背调结果生成</span></h2>
+    <div class="reply-strategy-grid">
+      <div class="reply-strategy-item"><div class="label">回复目标</div><div class="value">{{REPLY_OBJECTIVE}}</div></div>
+      <div class="reply-strategy-item"><div class="label">个性化依据</div><div class="value">{{REPLY_PERSONALIZATION_BASIS}}</div></div>
+      <div class="reply-strategy-item"><div class="label">沟通边界</div><div class="value">{{REPLY_GUARDRAILS}}</div></div>
+    </div>
+    <div class="reply-email-body"><div class="label">英文邮件正文</div><div class="value">{{REPLY_EMAIL_BODY}}</div></div>
+    <div class="reply-strategy-grid">
+      <div class="reply-strategy-item reply-draft-status"><div class="label">草稿回填状态</div><div class="value">{{REPLY_DRAFT_STATUS}}</div></div>
+      <div class="reply-strategy-item"><div class="label">原始邮件 ID</div><div class="value">{{SOURCE_MAIL_ID}}</div></div>
+    </div>
   </div>
 
   <!-- ========== 附：信息来源清单 ========== -->

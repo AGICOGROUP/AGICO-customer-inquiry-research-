@@ -16,9 +16,13 @@ description: |
 **输入：** 无（自动识别）
 **输出：** CRM中已填入的回复邮件草稿（未发送）+ 每客户中文版HTML背调报告
 
-> **硬性规则：不限制抓取数量，标签页内15天的所有邮件全部抓取。**
+> **硬性规则：按用户指定时间范围抓取；用户未指定时默认15天。不限制该时间范围内的邮件数量。**
 >
 > **执行纪律：严格按本skill定义的流程和脚本执行，不得擅自修改脚本内容、筛选条件、API参数或执行步骤。如遇执行失败，按skill中定义的回退方案处理，不得自行创造新方法。只有当回退方案也失败时，才向用户报告并请求指示。**
+>
+> **全局强制命令：从阶段0到阶段6，必须严格按本 Skill 规定的顺序、步骤、选择器、等待、校验和成功判据执行；不得擅自改动、绕过、合并、重排或跳过任何步骤、流程、校验或要求。某一步失败时只能使用本 Skill 已写明的回退方案；回退仍失败，立即记录失败位置并向用户报告，不得自行发明替代流程。**
+>
+> **CSS 点击强制命令：CSS locator 是唯一定位依据，并且仅在 `count() === 1` 后执行。本命令对主 Agent、执行 Agent 和所有子代理同样适用。优先调用 CSS locator 的原生可信点击；若当前浏览器工具不提供该能力，允许把 CSS 唯一匹配元素映射到当前最新 snapshot 中的对应 ref，并立即执行一次可信点击。禁止猜测或复用 ref，禁止坐标、视觉猜测、按钮序号、JavaScript 合成点击或 Computer Use。**已验证例外（2026-08-14 起，2026-08-19 更新）：仅邮件列表行内 `.subject`（打开邮件/抽屉旁列表切换下一封，阶段0 主方案）与"下一封"按钮（`.tool-bar-paging .right-btn button`，阶段0 回退）允许 CSS 定位 + JS `.click()`（SPA 内部状态切换，OKKI 接受，阶段0/6 多次实测有效）；回复按钮与存草稿按钮仍必须可信点击（OKKI 拒绝合成事件）。**凡委派浏览器步骤，必须同时传递对应 Skill；被委派的 Agent 或子代理必须先完整读取对应 Skill，再严格按其中的选择器、顺序和校验执行。**
 
 ---
 
@@ -26,6 +30,26 @@ description: |
 
 > **这是本skill最重要的执行经验。所有已验证的路径和API直接使用，不做多余分析。**
 > **目标：最快速度找到符合要求的询盘邮件并提取内容，然后进入后续背调环节。**
+
+### 浏览器操作复刻规则（全阶段适用）
+
+所有页面操作固定采用：**先观察 → 唯一定位 → 执行动作 → 再观察**。
+
+1. 进入页面或页面状态发生变化后，先读取一次当前 DOM 结构，确认目标元素真实存在。
+2. 用本 Skill 给出的稳定 CSS 选择器建立 locator；元素数量必须等于 1，才允许点击或填写。
+3. 点击、填写或导航后，重新读取目标区域或成功提示，确认页面已经进入预期状态。
+4. 选择器优先于坐标；只把位置当辅助信息，不把坐标作为首选点击方式。
+5. 若数量为 0，先重新观察页面并确认加载完成；若数量大于 1，增加主题、姓名或容器范围进行唯一化，禁止直接取第一个。
+
+简化示例：
+
+```javascript
+var target = tab.playwright.locator('.mail-list-item-wrapper').filter({hasText: frozen_item.subject});
+var count = await target.count();
+if (count !== 1) throw new Error('目标邮件不是唯一项，停止点击');
+await target.click();
+// 点击后读取详情主题或 mail_id，确认打开的是冻结项。
+```
 
 
 ### OKKI CRM 已验证DOM选择器（直接用JS点击，不snapshot）
@@ -40,15 +64,18 @@ description: |
 ### Phase 0+1：识别询盘邮件 + 提取正文（第0阶段，已固化）
 
 > **此阶段为skill核心步骤，已验证稳定，严格按照以下流程执行，不得擅自改动脚本内容、选择器、等待时间或遍历逻辑。**
-> **流程：进标签页→点击第一封→读正文(iframe)→点"下一封"→每5封分析一次时间→遇超10天停止**
-> **不用API列表（API和页面不一致会漏邮件），用"下一封"按钮连续遍历**
+> **阶段0：冻结任务范围内邮件列表。** 进入标签页后，先按用户指定范围（如7天）确定截止时间，并把范围内邮件按当前从新到旧顺序冻结为本轮 `frozen_list`。新到邮件不得加入本轮，也不得改变本轮顺序。
+> **流程：进标签页→冻结时间范围内列表→点击冻结列表第一封→读正文(iframe)并补记mail_id→在抽屉旁常驻列表中按冻结 list_index 点击下一份→处理完范围内全部邮件停止**
+> **切换主方案（2026-08-19 实测 PASS）：邮件详情为右侧抽屉，左侧列表常驻 DOM（打开抽屉前后行数不变、无遮罩拦截、每行 `.subject` count()===1），读完一封直接在左侧列表点击范围内下一行 `.subject` 切换，无需回列表重新导航。**
+> **回退方案：仅当左侧列表定位失败时，用"下一封"按钮（`.tool-bar-paging .right-btn button`，JS click 已验证）。**
+> **不用API列表（API和页面不一致会漏邮件）。**
 
 #### 筛选条件（1个硬条件，标签由页面预筛）
 
 | ① 带"接收分发邮件"标签 | **页面预筛**（navigate到`/pro/mail/tag?tag_id=2`，页面内全部是带标签的邮件） |
-| ② 近10天 | 每5封分析一次，丢弃超出10天的，全部超出则停止 |
+| ② 用户指定时间范围 | 例如用户指定7天，则只冻结并处理近7天邮件；未指定则默认15天 |
 
-> 进入标签页后页面已预筛标签，所有邮件都是"接收分发邮件"标签的询盘。用"下一封"按钮从新到旧遍历，遇到超10天的停止。
+> 进入标签页后页面已预筛标签，所有邮件都是"接收分发邮件"标签的询盘。冻结时记录 `list_index`、显示姓名/发件人、主题、列表时间；列表页没有 `mail_id` 时不得猜测，首次打开该冻结项后从详情页读取并补记 `mail_id`。后续阶段只处理该 `frozen_list`。
 >
 > **重要：From字段不是客户信息。** 邮件中的 `From: https://www.pellet-making.com/contact-us.html` 等网址是客户留言时进入的我方公司网站地址，属于来源信息，不是客户的网站或公司地址。不要把它当作客户信息。
 
@@ -61,8 +88,45 @@ description: |
 | 详情区域 | `.mail-detail-component` | 邮件详情面板 |
 | 详情主题 | `.mail-detail-fixed-header--title` | 详情页主题 |
 | 邮件ID | `.mail-detail-fixed-header a[href*="mail_id"]` | 从href提取mail_id |
-| 下一封按钮 | `.tool-bar-paging .right-btn button` | 详情工具栏右上角 |
+| 下一封按钮（回退） | `.tool-bar-paging .right-btn button` | 详情工具栏右上角，仅抽屉旁列表定位失败时使用 |
 | 正文iframe | `.mail-detail-component iframe` | 正文在同源iframe中 |
+
+#### 所有必需点击目标的 DOM 层级
+
+后续 Agent 直接复用以下层级，不重新猜按钮位置：
+
+| 动作 | 所在页面/上下文 | 从外到内的元素层级 | 最终点击目标 |
+|------|---------------|-------------------|--------------|
+| 进入接收分发邮件 | 当前 OKKI 标签页、主页面 DOM | 无按钮层级 | 直接导航到 `/pro/mail/tag?tag_id=2`，不点击左侧菜单 |
+| 打开冻结邮件 | 接收分发邮件列表、主页面 DOM | 主页面 DOM → `.mail-list-item-wrapper` → `.subject` | 在与 `frozen_item.subject` 唯一匹配的邮件行内点击 `.subject` |
+| 切换下一封邮件（主方案） | 邮件详情抽屉 + 左侧常驻列表、主页面 DOM | 主页面 DOM → `.mail-list-item-wrapper`（按冻结 list_index 取第 n 行）→ `.subject` | 点击目标行内 `.subject`（抽屉不遮罩列表，2026-08-19 实测双向切换成功） |
+| 切换下一封邮件（回退） | 邮件详情页、主页面 DOM | 主页面 DOM → `.tool-bar-paging` → `.right-btn` → 直接子 `button` | `.tool-bar-paging .right-btn button` |
+| 返回接收分发邮件 | 当前 OKKI 标签页、主页面 DOM | 无按钮层级 | 再次直接导航到 `/pro/mail/tag?tag_id=2`，不依赖浏览器后退 |
+
+邮件正文 iframe 只用于读取正文，不包含邮件行、“下一封”、回复或存草稿按钮。点击这些按钮时必须回到主页面 DOM 创建 locator。
+
+#### 如何冻结邮件列表（复刻说明）
+
+“冻结”不是锁定网页，而是在进入标签页且列表加载完成后，把本轮时间范围内当前可见的邮件按从新到旧顺序一次性抄成一个固定数组。冻结后立即把该数组保存为 `frozen_list`；后续新到邮件不加入，原数组也不重新排序。
+
+每一项至少保存：`list_index`、`name`、`sender`、`subject`、`list_time`、`mail_id`。列表页暂时没有 `mail_id` 时先留空，首次打开详情后补记。
+
+```javascript
+var frozen_list = await tab.playwright.evaluate(() =>
+  Array.from(document.querySelectorAll('.mail-list-item-wrapper'))
+    .map((row, index) => ({
+      list_index: index,
+      name: (row.querySelector('.name')?.innerText || '').trim(),
+      sender: (row.querySelector('.sender')?.innerText || '').trim(),
+      subject: (row.querySelector('.subject')?.innerText || '').trim(),
+      list_time: ((row.innerText || '').match(/\d{2}-\d{2}\s+\d{2}:\d{2}/) || [''])[0],
+      mail_id: ''
+    }))
+);
+// 只保留用户指定截止时间以内的连续项，保持当前顺序；不要再次从页面重建本轮列表。
+```
+
+冻结完成后先打印或记录 `frozen_list` 的数量、首项和末项。后续定位使用“主题 + 姓名/发件人 + 列表时间”组合，不使用后来页面上的“第 N 封”。
 
 #### 执行步骤
 
@@ -71,11 +135,23 @@ description: |
 2. browser_focus → 聚焦
 3. browser_navigate → https://crm.xiaoman.cn/pro/mail/tag?tag_id=2
 4. browser_wait 1秒（等列表加载）
-5. browser_click → 点击第一封邮件（.mail-list-item-wrapper .subject 第一项）
-6. browser_wait 1.5秒（等详情+iframe加载）
+5. 按用户指定天数冻结范围内列表，保存顺序、姓名/发件人、主题和列表时间
+6. browser_click → 点击冻结列表第一封邮件（.mail-list-item-wrapper .subject 对应项）
+7. browser_wait 1.5秒（等详情+iframe加载）
 ```
 
 #### 第一步：读取当前邮件信息+正文（每次evaluate一封）
+
+正文位于详情 iframe。若页面直接读取 `contentDocument` 为空，使用浏览器控制接口进入 iframe，而不是把正文判为空：
+
+```javascript
+var bodyLocator = tab.playwright.frameLocator('.mail-detail-component iframe').locator('body');
+var bodyCount = await bodyLocator.count();
+if (bodyCount !== 1) throw new Error('正文 iframe 尚未就绪');
+var body = (await bodyLocator.innerText()).trim();
+```
+
+读取后同时记录详情主题和 `mail_id`；正文为空、主题不匹配或 `mail_id` 为空时，不得进入下一封。
 
 ```javascript
 (() => {
@@ -117,43 +193,52 @@ description: |
 })()
 ```
 
-#### 第二步：点击"下一封"并读取下一封
+#### 第二步：切换下一封并读取（抽屉旁列表点击，主方案）
+
+抽屉打开后左侧列表常驻 DOM，按冻结 list_index 定位下一行 `.subject`（count()===1 校验后 JS click）：
 
 ```javascript
 (() => {
-  var nextBtn = document.querySelector('.tool-bar-paging .right-btn button');
-  if (nextBtn) { nextBtn.click(); return 'clicked next'; }
-  return 'no next button';
+  var targetIndex = <冻结 list_index 中的下一封序号>;
+  var rows = document.querySelectorAll('.mail-list-item-wrapper');
+  var row = rows[targetIndex];
+  if (!row) return JSON.stringify({error: 'row not found', rows: rows.length});
+  var s = row.querySelector('.subject');
+  if (!s) return JSON.stringify({error: 'subject not found', index: targetIndex});
+  s.click();
+  return JSON.stringify({clicked: true, index: targetIndex, subject: s.innerText.trim().slice(0, 40)});
 })()
 ```
 
-> 点击后等1.5秒（browser_wait 1.5），等iframe刷新完成后执行第一步读取。
+> 切换后等1秒（browser_wait 1.0），等iframe刷新完成后执行第一步读取。
 > 连续两次读取正文相同且mail_id变化=确认刷新成功。
-> 遇到第一封时间早于7天前=停止遍历。
+> **回退**：若左侧列表定位失败（rows 为0或目标行缺失），改用"下一封"按钮 `.tool-bar-paging .right-btn button`（JS click 已验证），点击后等1.5秒。
+> 处理完冻结范围内最后一封即停止（按 list_index 边界判断，不依赖时间判断）。
 
 #### 遍历循环逻辑（快速遍历，每封<1秒）
 
-> **核心原则：打开后唯一做的事=读取iframe正文+记录+下一封。不分析时间。只在第5封分析一次。**
+> **核心原则：打开后唯一做的事=读取iframe正文+记录+切换下一封（抽屉旁列表点击）。不分析时间。**
 
 ```
-循环（每封3步：读取→记录→下一封）：
+循环（每封3步：读取→记录→下一封，list_index 递增）：
   1. browser_console → 读取当前邮件信息+正文（第一步脚本）
-  2. 记录结果（发件人、主题、时间、正文）
-  3. browser_console → 点击"下一封"（第二步脚本）
-  4. browser_wait 0.8秒
+  2. 记录结果（发件人、主题、时间、正文、mail_id）
+  3. browser_console → 按冻结 list_index 点击左侧列表下一行 .subject（第二步脚本）
+  4. browser_wait 1.0秒
   5. 回到第1步
 
-每5封分析一次时间：
-  - 第5封还在10天内 → 不中断，继续循环（读取→记录→下一封→0.8秒）
-  - 第5封超出10天 → 停止，把之前抓的保留，丢弃超出的
+按冻结 list_index 边界检查：
+  - 未到范围内最后一封 → 继续循环（读取→记录→下一封→1.0秒）
+  - 已处理完范围内最后一封 → 停止遍历
 ```
 
 > **注意**：
 > - 每封必须记录！正文从iframe来，不记录就丢了
 > - 不分析时间、不思考、不写文件——只读取+记录+下一封
 > - 不用API列表，不调info API
-> - "下一封"按钮固定位置（.tool-bar-paging .right-btn button），不变
-> - browser_wait 0.8秒够iframe刷新
+> - 切换主方案=抽屉旁左侧列表按 index 点击 `.subject`（2026-08-19 实测：抽屉不遮罩、列表常驻、双向切换成功）
+> - 回退="下一封"按钮（.tool-bar-paging .right-btn button），JS click 已验证；点击后 browser_wait 1.5秒
+> - browser_wait 1.0秒够iframe刷新
 
 
 ---
@@ -161,9 +246,9 @@ description: |
 ## 流程总览（标准流程，启动后不间断执行到出报告）
 
 ```
-阶段0: 提取新询盘邮件（7天内）
+阶段0：冻结任务范围内邮件列表并提取询盘（用户指定范围；默认15天）
   → 导航：进入 /pro/mail/tag?tag_id=2（接收分发邮件标签页）
-  → 点击第一封 → 读正文(iframe) → 点"下一封" → 每5封分析一次时间 → 遇超7天停止
+  → 冻结范围内列表 → 点击冻结列表第一封 → 读正文(iframe)并补记mail_id → 抽屉旁列表按冻结 list_index 点击下一份 → 处理完范围内全部停止
   → 提取每封邮件的客户信息（名称、邮箱、国家、正文）
 
 阶段2: 对比数据库
@@ -187,19 +272,44 @@ description: |
   → Step 3：六维价值评分（严格按锚点表，P级映射）
   → Step 4：交付前自检清单（23项逐项✅/❌，任一❌禁止交付）
 
-阶段4: 分析报告（对每个新客户生成）
+阶段4：报告与邮件回复策略（对每个新客户生成）
   → 每个客户单独生成一份中文版HTML报告
+  → 在报告九章之后加入“邮件回复策略”，结合客户原始邮件、深度背调结果和我方情况生成可直接使用的英文回复正文
   → 文件名：{客户名称}_背调报告_v{N}_{YYYYMMDD}.html
   → 模板：白色背景，蓝色渐变头部，卡片式布局
+  → 邮件问题分级纪律（P0/P1/P2 三级，2026-08-26 定稿）：
+    · P0 前期问题（首封必问，门槛型——不问清无法报价/出方案）：原料类型（木屑/木片/秸秆/稻壳/草料/其他）、原料尺寸与含水率、日产量目标（t/h 或 t/d）、目标颗粒规格（直径mm）与用途（取暖/饲料/燃料）、电力条件（三相电压 380/400/440V，频率 50/60Hz）
+    · P1 中期问题（客户有意向后才问）：场地布局与可用面积、自动化程度（人工/半自动/全自动）、预算区间、是否需干燥/冷却/筛分/包装配套、认证要求（CE 等）
+    · P2 后期问题（成交/履约前才问）：包装运输（海运/空运/目的港）、安装调试与培训（远程/上门）、付款方式/L/C 细节、质保售后、备件清单
+    · 首封纪律：只问 P0，最多不超过5个（视情况而定，宁可更少）；客户询盘已写明的参数绝不重复问；绝不用问题轰炸客户——沟通是逐步推进的，客户通常要经过多轮邮件往来才进入成交阶段，第一封回信"不要着急"，一次只推进一个台阶，不求一次解决所有信息缺口
+
+阶段5: 报告校验与归档
+  → validate.py 校验全部报告；未通过的报告不得进入草稿回填
   → 新客户写入DB（名称、邮箱、国家、日期、评分、报告路径、风险标签）
   → 全部完成后统一present_files交付
   → 📝 日志：写入汇总，标记运行完成
+
+阶段6：逐封写入 CRM 草稿箱
+  → 仅在阶段5完成后开始，严格按 frozen_list 顺序逐封处理
+  → 每封执行：回到接收分发邮件列表 → 定位冻结项 → 打开并核对mail_id → 点击回复 → 写入报告中的英文正文 → 点击存草稿
+  → 当前邮件完成后才可处理下一封；禁止并行打开或写入多封邮件
+  → 不填写主题和收件人，不得点击“发送”
 ```
 
 > **启动后不间断执行到出报告。只有以下情况中断：**
 > - 合规命中红线 → 终止该客户+报警，继续下一个客户
 > - 阶段0抓到0封新客户 → 告知用户无新询盘，结束
 > - 自检清单有❌ → 禁止交付该客户报告，向用户报告问题，继续下一个客户
+
+---
+
+## 阶段6：逐封写入 CRM 草稿箱
+
+**REQUIRED SUB-SKILL: Use okki-inquiry-draft-writer.**
+
+阶段5全部完成后，把阶段0的 `frozen_list` 与每封报告中的 `REPLY_EMAIL_BODY` 交给该专用 Skill。写入正文时，第一行固定写入“此为测试邮件，请删除”，空一行后再写入 `REPLY_EMAIL_BODY`。草稿回写只能由一个 Agent 在同一浏览器标签页内严格串行执行；禁止在主 Skill 中重新实现按钮定位、猜测或复用页面 ref、坐标点击或并行写入。
+
+专用 Skill 返回每封邮件的 `mail_id`、主题、保存状态和失败原因。本 Skill 只负责把结果写入运行汇总，并将报告中的 `REPLY_DRAFT_STATUS` 更新为“已存草稿”或具体失败原因。
 
 ---
 
@@ -251,6 +361,8 @@ python customer_db.py check "客户名" "邮箱" "公司名"
 ```bash
 python customer_db.py add "客户名" "邮箱" "公司名" "分析日期" "报告路径" "评分" "风险标签"
 ```
+
+> 公司名缺失时，第三个参数必须传入字面值 `__NO_COMPANY__`，不可传空字符串；脚本会将其存储为空值，避免 PowerShell 丢弃空参数而导致日期、报告路径、评分和分级整体错位。
 
 示例：
 ```bash
@@ -453,7 +565,9 @@ python run_log.py read
 ---
 
 ## Preconditions
-- 必须提供买家的**公司名称**或**官网域名**（二者至少其一）。
+- 客户原始邮件中的姓名、邮箱、国家和需求是最低输入。公司名或官网缺失时，仍必须完成背调，不得中止或跳过。
+- 缺少公司/官网时，按“个人/主体待核验”低置信度路径执行：核验姓名、邮箱、国家、需求、公开制裁名单及可公开验证的足迹；无法唯一关联的同名结果只能记录为候选线索，不得认定为客户主体。
+- `From` 为我方获客页面时，只能作为来源信息；不得把我方来源页或同名公开结果认定为客户主体。报告照常生成，未核实字段统一标为“数据暂缺”；回复策略优先索取公司/农场法定名称、地址、电话、付款主体及技术参数。
 - **商机来源（{{OPPORTUNITY_SOURCE}}）默认策略**：
   - 若用户已提供来源（如"小满系统-来源标签：阿里巴巴询盘"/"展会 Canton Fair 2025"/"LinkedIn 主动开发"等），直接采用
   - 若用户**未主动提供**来源，**直接默认填入 `用户提供-直接录入`**，不再阻塞询问用户
@@ -524,8 +638,14 @@ python run_log.py read
 ### Step 4：生成 HTML 报告
 调用 `assets/report_template.html`，按以下结构填入：
 - **报告头部**：6 个字段（公司名、日期、联系人+职位、邮箱、国家、官网、商机来源）
+- **关键信息摘要**（固定置于评分总览上方）：严格按“客户类型、核心需求、采购参数、身份核验、付款建议、下一动作”顺序填满 6 格；每格仅一条短句，建议不超过 24 个中文字符；缺失信息统一写“数据暂缺”；不得删格、调序、改标题或增设字段
 - **综合评分总览卡片**（置顶）：六维评分表 + 圆环得分 + P 级徽章 + 综合决策建议
 - **9 章详细调查依据**：章节编号使用中文大写数字（一、二、三……九），顺序严格按下方定义，不允许调换
+- **邮件回复策略**（九章之后）：填写回复目标、个性化依据、沟通边界、英文邮件正文、草稿回填状态和原始邮件 ID
+
+摘要占位符固定为 `SUMMARY_BUYER_TYPE`、`SUMMARY_CORE_DEMAND`、`SUMMARY_PURCHASE_PARAMS`、`SUMMARY_IDENTITY_STATUS`、`SUMMARY_PAYMENT_ADVICE`、`SUMMARY_NEXT_ACTION`。右上角客户分级只显示彩色文字：P1 绿、P2 蓝、P3 橙、P4 红；禁止添加信号灯、胶囊背景、边框或阴影。
+
+邮件回复策略固定使用 `REPLY_OBJECTIVE`、`REPLY_PERSONALIZATION_BASIS`、`REPLY_GUARDRAILS`、`REPLY_EMAIL_BODY`、`REPLY_DRAFT_STATUS`、`SOURCE_MAIL_ID`。英文正文必须综合客户原始邮件、深度背调结果和我方情况生成；客户询问但我方尚未准备的产品参数、价格或交期不得编造，改为确认需求或说明后续由业务员补充。**回复正文中的问题必须遵循"问题分级纪律"：首封只问 P0 前期问题（最多不超过5个，视情况而定），P1/P2 问题一律留给后续跟进轮次；客户询盘已写明的参数不再重复询问；绝不用问题轰炸客户，沟通逐步推进，第一封回信不急于解决全部信息缺口。**生成报告时 `REPLY_DRAFT_STATUS` 填“待回填”，阶段6成功后改为“已存草稿”，失败则写明失败原因。
 
 ### Step 5：自动化校验脚本（强制执行，不可跳过）
 
@@ -559,6 +679,7 @@ python run_log.py read
 
 除校验脚本外，还须目视复核：
 - [ ] 报告头部 6 个字段全部非空
+- [ ] 关键信息摘要恰好 6 格，标题和顺序固定，内容全部非空
 - [ ] 顶部综合评分卡片存在且完整
 - [ ] 9 章全部存在，章节名与本 SKILL 定义完全一致
 - [ ] 章节编号"一"到"九"连续递增
@@ -614,6 +735,7 @@ python run_log.py read
   □ E4  未查到统一用"数据暂缺"，无"极低/极少/接近零"变体 . ✅/❌
   □ E5  未修改模板 CSS / 未自造 CSS 类 .................. ✅/❌
   □ E6  报告底部无重复的"综合评分与决策"独立章节 ........ ✅/❌
+  □ E7  关键信息摘要固定6格且客户分级为纯彩色文字 ....... ✅/❌
 
 【F. 校验脚本】
   □ F1  已运行 validate.py <报告路径> .................... ✅/❌
